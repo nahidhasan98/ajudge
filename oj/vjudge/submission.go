@@ -73,13 +73,19 @@ func Submit(w http.ResponseWriter, r *http.Request, contestID int, serialIndex s
 	//getting submission ID
 	body, err := io.ReadAll(response.Body)
 	errorhandling.Check(err)
-	type result struct { //json reply gives either error or runID
+	type rawResult struct { //json reply gives either error or runID
+		RunID     int64           `json:"runId"`
+		Error     json.RawMessage `json:"error"` //VJudge now sends {"i18nKey": "..."} (used to be plain text)
+		Challenge bool            `json:"challenge"`
+	}
+	type result struct {
 		RunID     int64  `json:"runId"`
 		Error     string `json:"error"`
 		Challenge bool   `json:"challenge"`
 	}
-	var res result
-	json.Unmarshal(body, &res)
+	var raw rawResult
+	json.Unmarshal(body, &raw)
+	res := result{RunID: raw.RunID, Error: submitErrorText(raw.Error), Challenge: raw.Challenge}
 	if res.RunID == 0 && res.Error == "" {
 		if res.Challenge {
 			res.Error = "VJudge asked for a captcha challenge for this submission. Please try again later."
@@ -197,4 +203,38 @@ func Submit(w http.ResponseWriter, r *http.Request, contestID int, serialIndex s
 	// notofy to discord
 	discord := discord.Init()
 	discord.SendMessage(submissionData, "submission")
+}
+
+// readable messages for VJudge's submit error keys
+var submitErrors = map[string]string{
+	"submit_method_not_allowed": "VJudge does not allow bot submission for this judge (for example Codeforces / Gym). Please try a problem from another judge.",
+	"illegal_language":          "This language is not accepted for this problem. Please choose another language.",
+}
+
+// submitErrorText turns VJudge's error (plain string or {"i18nKey": "submit.error.xxx"}) into readable text
+func submitErrorText(raw json.RawMessage) string {
+	if len(raw) == 0 || string(raw) == "null" {
+		return ""
+	}
+	var text string
+	if json.Unmarshal(raw, &text) == nil {
+		return text
+	}
+	var obj struct {
+		I18nKey string `json:"i18nKey"`
+		Message string `json:"message"`
+	}
+	json.Unmarshal(raw, &obj)
+	if obj.Message != "" {
+		return obj.Message
+	}
+	key := obj.I18nKey[strings.LastIndex(obj.I18nKey, ".")+1:]
+	if msg, ok := submitErrors[key]; ok {
+		return msg
+	}
+	if key == "" {
+		return "Submission to VJudge failed. Please try again."
+	}
+	msg := strings.ReplaceAll(key, "_", " ")
+	return "VJudge: " + strings.ToUpper(msg[:1]) + msg[1:]
 }
