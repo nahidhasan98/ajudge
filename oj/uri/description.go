@@ -31,7 +31,7 @@ func ProbDes(w http.ResponseWriter, pNum string) string {
 	//URI login success
 
 	//getting problem description
-	apiURL := "https://www.beecrowd.com.br/judge/en/problems/view/" + pNum
+	apiURL := "https://judge.beecrowd.com/en/problems/view/" + pNum
 	response := GETRequest(apiURL)
 	defer response.Body.Close()
 
@@ -39,7 +39,7 @@ func ProbDes(w http.ResponseWriter, pNum string) string {
 	errorhandling.Check(err)
 	pDesSrcURI, _ := document.Find("iframe").Attr("src") //this is prob description source
 
-	apiURL = "https://www.beecrowd.com.br/" + pDesSrcURI
+	apiURL = "https://judge.beecrowd.com/" + strings.TrimPrefix(strings.TrimPrefix(pDesSrcURI, "/"), "judge/")
 	response = GETRequest(apiURL)
 	defer response.Body.Close()
 
@@ -62,7 +62,7 @@ func ProbDes(w http.ResponseWriter, pNum string) string {
 		//got Title,TimeLimit,Description
 
 		//Getting Memory Limit
-		apiURL := "https://www.beecrowd.com.br/judge/en/problems/view/" + pNum
+		apiURL := "https://judge.beecrowd.com/en/problems/view/" + pNum
 		response := GETRequest(apiURL)
 		defer response.Body.Close()
 

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"html"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -41,22 +41,28 @@ func Submit(w http.ResponseWriter, r *http.Request, contestID int, serialIndex s
 	logger.Warn("40: vjudge submission: login done", time.Now())
 
 	//preparing data for POST Request
+	//method 0 = submit with VJudge's bot account
 	postData := url.Values{
 		"method":   {"0"},
 		"language": {language},
 		"open":     {"0"},
 		"source":   {source},
-		"captcha":  {""},
-		"oj":       {OJ},
-		"probNum":  {pNum},
+		"token":    {""},
 	}
 
-	//submitting to Vjudge
-	apiURL := "https://vjudge.net/problem/submit"
+	//submitting to Vjudge (endpoint is now /problem/submit/{OJ}-{probNum})
+	ojPath := OJ
+	if OJ == "计蒜客" || OJ == "黑暗爆炸" {
+		ojPath = url.PathEscape(OJ)
+	}
+	apiURL := "https://vjudge.net/problem/submit/" + ojPath + "-" + url.PathEscape(pNum)
 	req, err := http.NewRequest("POST", apiURL, strings.NewReader(postData.Encode()))
 	errorhandling.Check(err)
-	req.Header.Add("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
-	req.Header.Add("Content-Length", strconv.Itoa(len(postData.Encode())))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
+	req.Header.Set("User-Agent", UserAgent)
+	req.Header.Set("X-Requested-With", "XMLHttpRequest")
+	req.Header.Set("Origin", "https://vjudge.net")
+	req.Header.Set("Referer", "https://vjudge.net/problem/"+ojPath+"-"+url.PathEscape(pNum))
 
 	response, err := model.Client.Do(req)
 	errorhandling.Check(err)
@@ -65,14 +71,22 @@ func Submit(w http.ResponseWriter, r *http.Request, contestID int, serialIndex s
 	logger.Warn("63: vjudge submission: submission done", time.Now())
 
 	//getting submission ID
-	body, err := ioutil.ReadAll(response.Body)
+	body, err := io.ReadAll(response.Body)
 	errorhandling.Check(err)
 	type result struct { //json reply gives either error or runID
-		RunID int64  `json:"runId"`
-		Error string `json:"error"`
+		RunID     int64  `json:"runId"`
+		Error     string `json:"error"`
+		Challenge bool   `json:"challenge"`
 	}
 	var res result
 	json.Unmarshal(body, &res)
+	if res.RunID == 0 && res.Error == "" {
+		if res.Challenge {
+			res.Error = "VJudge asked for a captcha challenge for this submission. Please try again later."
+		} else {
+			res.Error = "Submission to VJudge failed. Please try again."
+		}
+	}
 	logger.Warn("74: vjudge submission: submission res: "+fmt.Sprintf("%d: ", res.RunID)+res.Error, time.Now())
 
 	if res.Error != "" {

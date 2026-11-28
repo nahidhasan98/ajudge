@@ -11,7 +11,7 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
-//Profile function for a user's statistics
+// Profile function for a user's statistics
 func Profile(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=UTF-8")
 	model.LastPage = r.URL.Path

@@ -2,7 +2,7 @@ package vjudge
 
 import (
 	"encoding/json"
-	"io/ioutil"
+	"io"
 	"net/url"
 	"strings"
 
@@ -10,7 +10,7 @@ import (
 	"github.com/nahidhasan98/ajudge/model"
 )
 
-//Search function for searching problem in VJ
+// Search function for searching problem in VJ
 func Search(OJ, pNum, pName string) []model.ProblemList {
 	defer errorhandling.Recovery() //for panic() error Recovery
 
@@ -24,9 +24,18 @@ func Search(OJ, pNum, pName string) []model.ProblemList {
 
 	pName = strings.ReplaceAll(pName, ` `, `%20`) //making a valid query like: leap year => leap%20year
 	apiURL := "https://vjudge.net/problem/data?draw=1&start=0&length=" + length + "&sortDir=desc&sortCol=5&OJId=" + OJ + "&probNum=" + pNum + "&title=" + pName + "&source=&category=all"
-	response := GETRequest(apiURL)
-	defer response.Body.Close()
-	body, _ := ioutil.ReadAll(response.Body)
+	fetch := func() []byte {
+		response := GETRequest(apiURL)
+		defer response.Body.Close()
+		body, _ := io.ReadAll(response.Body)
+		return body
+	}
+	body := fetch()
+
+	//VJudge now returns an empty list to guests, so login and try once more
+	if strings.Contains(string(body), `"data":[]`) && !isLoggedIn() && Login() == "success" {
+		body = fetch()
+	}
 
 	//VJudge returns data in json format.
 	//json file contains a structure

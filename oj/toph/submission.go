@@ -3,10 +3,8 @@ package toph
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 	"html"
 	"io"
-	"io/ioutil"
 	"mime/multipart"
 	"net/http"
 	"net/textproto"
@@ -14,7 +12,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/PuerkitoBio/goquery"
 	"github.com/nahidhasan98/ajudge/db"
 	"github.com/nahidhasan98/ajudge/discord"
 	"github.com/nahidhasan98/ajudge/errorhandling"
@@ -22,7 +19,7 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 )
 
-//Submit function for submitting provlem solution to Toph
+// Submit function for submitting provlem solution to Toph
 func Submit(w http.ResponseWriter, r *http.Request, contestID int, serialIndex string) {
 	defer errorhandling.Recovery() //for panic() error Recovery
 
@@ -41,32 +38,25 @@ func Submit(w http.ResponseWriter, r *http.Request, contestID int, serialIndex s
 	//Toph login success
 
 	//getting submission link
-	apiURL := "https://toph.co/p/" + pNum
-	response := GETRequest(apiURL)
-	defer response.Body.Close()
-	document, err := goquery.NewDocumentFromReader(response.Body)
-	errorhandling.Check(err)
-
-	probID, _ := document.Find("aside").Attr("id")
-	probID = probID[9:]
-	//fmt.Println(probID)
-	apiURL = "https://toph.co/api/problems/" + probID + "/submissions"
+	probID := ProblemID(pNum)
+	apiURL := "https://toph.co/api/problems/" + probID + "/submissions"
 	//got submission link
 
 	//submitting to Toph
 	//preparing data for POST Request
-	postData, contentType, err := createMultipart(language, source) //Toph receives multipart/form-data for code submission
+	postData, contentType, err := createMultipart(language, source, submitFilename(probID, language)) //Toph receives multipart/form-data for code submission
 	errorhandling.Check(err)
 
 	req, err := http.NewRequest("POST", apiURL, postData)
 	errorhandling.Check(err)
-	req.Header.Add("authorization", tokenID)
+	req.Header.Set("Authorization", tokenID)
 	req.Header.Set("Content-Type", contentType)
+	req.Header.Set("User-Agent", UserAgent)
 
-	response, err = model.Client.Do(req)
+	response, err := model.Client.Do(req)
 	errorhandling.Check(err)
 	defer response.Body.Close()
-	body, err := ioutil.ReadAll(response.Body)
+	body, err := io.ReadAll(response.Body)
 	errorhandling.Check(err)
 	//submission done
 
@@ -163,7 +153,7 @@ func Submit(w http.ResponseWriter, r *http.Request, contestID int, serialIndex s
 	discord.SendMessage(submissionData, "submission")
 }
 
-func createMultipart(language, source string) (io.Reader, string, error) {
+func createMultipart(language, source, filename string) (io.Reader, string, error) {
 	//defining variable for returning data
 	var b bytes.Buffer
 	w := multipart.NewWriter(&b)
@@ -178,7 +168,7 @@ func createMultipart(language, source string) (io.Reader, string, error) {
 
 	// with filename (Toph form-data input field, name="source"; filename="solution.cpp")
 	header = make(textproto.MIMEHeader)
-	header.Set("Content-Disposition", fmt.Sprintf(`form-data; name="source"; filename="`+getSubmitableFilenameAndExtention(language)+`"`))
+	header.Set("Content-Disposition", `form-data; name="source"; filename="`+filename+`"`)
 	header.Set("Content-Type", "application/octet-stream")
 	fileWrite, err = w.CreatePart(header)
 	errorhandling.Check(err)

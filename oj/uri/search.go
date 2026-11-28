@@ -8,7 +8,7 @@ import (
 	"github.com/nahidhasan98/ajudge/model"
 )
 
-//Search function for searching problem in URI
+// Search function for searching problem in URI
 func Search(sQuery string) []model.ProblemList {
 	defer errorhandling.Recovery() //for panic() error Recovery
 
@@ -16,7 +16,7 @@ func Search(sQuery string) []model.ProblemList {
 	var problemList []model.ProblemList
 
 	sQuery = strings.ReplaceAll(sQuery, ` `, `+`) //making a valid query like: leap year => leap+year
-	apiURL := "https://www.beecrowd.com.br/judge/en/search?q=" + sQuery + "&for=problems"
+	apiURL := "https://judge.beecrowd.com/en/search?q=" + sQuery + "&for=problems"
 	response := GETRequest(apiURL)
 	defer response.Body.Close()
 

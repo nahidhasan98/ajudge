@@ -11,7 +11,7 @@ import (
 	"github.com/nahidhasan98/ajudge/model"
 )
 
-//ProbDes function for grabbing problem description
+// ProbDes function for grabbing problem description
 func ProbDes(pNum string) string {
 	defer errorhandling.Recovery() //for panic() error Recovery
 
@@ -64,7 +64,7 @@ func ProbDes(pNum string) string {
 	return TophDes
 }
 
-//function used above by this particular file
+// function used above by this particular file
 func removeCaption(body, startPoint, endPoint string, point int) string {
 	index1 := strings.Index(body, startPoint)
 	index2 := strings.Index(body, endPoint)
@@ -137,7 +137,7 @@ func convertKatex(body string) string {
 }
 */
 
-//getImage function for grabbing image of problem statement from OJ
+// getImage function for grabbing image of problem statement from OJ
 func getImage(body string) string {
 	defer errorhandling.Recovery() //for panic() error Recovery
 

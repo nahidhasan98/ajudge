@@ -16,9 +16,13 @@ func Login() string {
 	defer errorhandling.Recovery() //for panic() error Recovery
 
 	//checking if already logged in or not
-	apiURL := "https://www.beecrowd.com.br/judge/en"
+	apiURL := "https://judge.beecrowd.com/en"
 	response := GETRequest(apiURL)
 	defer response.Body.Close()
+
+	if model.SiteDown("URI") { //site unreachable (down or behind a bot challenge)
+		return "failed"
+	}
 
 	document, err := goquery.NewDocumentFromReader(response.Body)
 	errorhandling.Check(err)
@@ -27,7 +31,7 @@ func Login() string {
 	resp := document.Find("div[class='h-user']").Find("i").Text()
 
 	if resp != "ajudge.bd@gmail.com" { //if not already logged in - then try to login
-		apiURL := "https://www.beecrowd.com.br/judge/en/login"
+		apiURL := "https://judge.beecrowd.com/en/login"
 		response := GETRequest(apiURL)
 		defer response.Body.Close()
 

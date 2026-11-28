@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/PuerkitoBio/goquery"
@@ -150,37 +151,41 @@ func multipleSearch(OJ string) []model.ProblemList {
 }
 
 func singleSearch(OJ, pNum, pName string) []model.ProblemList {
-	var pListFinal, pList []model.ProblemList
+	var pListFinal []model.ProblemList
 
-	if OJ == "" || OJ == "All" || OJ == "DimikOJ" {
-		if pNum != "" {
-			pList = dimik.Search(pNum)
-		} else if pName != "" {
-			pList = dimik.Search(pName)
-		}
-		pListFinal = append(pListFinal, pList...)
+	query := pNum
+	if query == "" {
+		query = pName
 	}
-	if OJ == "" || OJ == "All" || OJ == "Toph" {
-		if pNum != "" {
-			pList = toph.Search(pNum)
-		} else if pName != "" {
-			pList = toph.Search(pName)
-		}
-		pListFinal = append(pListFinal, pList...)
+
+	//each judge is searched in parallel so one slow/unreachable judge doesn't block the others
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	run := func(search func() []model.ProblemList) {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			defer errorhandling.Recovery()
+			pList := search()
+			mu.Lock()
+			pListFinal = append(pListFinal, pList...)
+			mu.Unlock()
+		}()
 	}
-	if OJ == "" || OJ == "All" || OJ == "URI" {
-		if pNum != "" {
-			pList = uri.Search(pNum)
-		} else if pName != "" {
-			pList = uri.Search(pName)
-		}
-		pListFinal = append(pListFinal, pList...)
+
+	if query != "" && (OJ == "" || OJ == "All" || OJ == "DimikOJ") {
+		run(func() []model.ProblemList { return dimik.Search(query) })
+	}
+	if query != "" && (OJ == "" || OJ == "All" || OJ == "Toph") {
+		run(func() []model.ProblemList { return toph.Search(query) })
+	}
+	if query != "" && (OJ == "" || OJ == "All" || OJ == "URI") {
+		run(func() []model.ProblemList { return uri.Search(query) })
 	}
 	if OJ != "DimikOJ" && OJ != "Toph" && OJ != "URI" {
-		pList := vjudge.Search(OJ, pNum, pName)
-
-		pListFinal = append(pListFinal, pList...)
+		run(func() []model.ProblemList { return vjudge.Search(OJ, pNum, pName) })
 	}
+	wg.Wait()
 
 	//Shuffling the problem list
 	rand.Seed(time.Now().UnixNano())
@@ -368,28 +373,7 @@ func Verdict(w http.ResponseWriter, r *http.Request) {
 		}
 		//Toph login success
 
-		apiURL := "https://toph.co/s/" + submissionData.VID
-		req, err := http.NewRequest("GET", apiURL, nil)
-		errorhandling.Check(err)
-		req.Header.Add("Content-Type", "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9")
-		response, err := model.Client.Do(req)
-		errorhandling.Check(err)
-		defer response.Body.Close()
-
-		document, err := goquery.NewDocumentFromReader(response.Body)
-		errorhandling.Check(err)
-
-		var tempArray []string
-		var temp string
-		document.Find("td").Each(func(index int, IDSeg *goquery.Selection) {
-			temp = IDSeg.Text()
-			temp = strings.TrimSpace(temp)
-			tempArray = append(tempArray, temp)
-		})
-
-		rVerdict = tempArray[5]
-		rRuntime = tempArray[6]
-		rMemory = tempArray[7]
+		rVerdict, rRuntime, rMemory = toph.Verdict(submissionData.VID)
 
 		if model.IsExistInTV(submissionData.OJ, model.TerminalVerdict[submissionData.OJ], rVerdict) {
 			rTerminalVerdict = true
@@ -402,7 +386,7 @@ func Verdict(w http.ResponseWriter, r *http.Request) {
 		}
 		//URI login success
 
-		apiURL := "https://www.beecrowd.com.br/judge/en/runs/code/" + submissionData.VID
+		apiURL := "https://judge.beecrowd.com/en/runs/code/" + submissionData.VID
 		response := uri.GETRequest(apiURL)
 		defer response.Body.Close()
 
@@ -591,28 +575,7 @@ func Rejudge(w http.ResponseWriter, r *http.Request) {
 		}
 		//Toph login success
 
-		apiURL := "https://toph.co/s/" + submissionData.VID
-		req, err := http.NewRequest("GET", apiURL, nil)
-		errorhandling.Check(err)
-		req.Header.Add("Content-Type", "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9")
-		response, err := model.Client.Do(req)
-		errorhandling.Check(err)
-		defer response.Body.Close()
-
-		document, err := goquery.NewDocumentFromReader(response.Body)
-		errorhandling.Check(err)
-
-		var tempArray []string
-		var temp string
-		document.Find("td").Each(func(index int, IDSeg *goquery.Selection) {
-			temp = IDSeg.Text()
-			temp = strings.TrimSpace(temp)
-			tempArray = append(tempArray, temp)
-		})
-
-		rVerdict = tempArray[5]
-		rRuntime = tempArray[6]
-		rMemory = tempArray[7]
+		rVerdict, rRuntime, rMemory = toph.Verdict(submissionData.VID)
 
 		if model.IsExistInTV(submissionData.OJ, model.TerminalVerdict[submissionData.OJ], rVerdict) {
 			rTerminalVerdict = true
@@ -625,7 +588,7 @@ func Rejudge(w http.ResponseWriter, r *http.Request) {
 		}
 		//URI login success
 
-		apiURL := "https://www.beecrowd.com.br/judge/en/runs/code/" + submissionData.VID
+		apiURL := "https://judge.beecrowd.com/en/runs/code/" + submissionData.VID
 		response := uri.GETRequest(apiURL)
 		defer response.Body.Close()
 
@@ -659,8 +622,7 @@ func Rejudge(w http.ResponseWriter, r *http.Request) {
 		//submitting to Vjudge for rejudging
 		apiURL := "https://vjudge.net/problem/rejudge/" + submissionData.VID
 		req, _ := http.NewRequest("POST", apiURL, strings.NewReader(postData.Encode()))
-		req.Header.Add("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
-		req.Header.Add("Content-Length", strconv.Itoa(len(postData.Encode())))
+		vjudge.SetPostHeaders(req)
 
 		response, err := model.Client.Do(req)
 		errorhandling.Check(err)
@@ -677,8 +639,7 @@ func Rejudge(w http.ResponseWriter, r *http.Request) {
 			//submitting to Vjudge for rejudging
 			apiURL := "https://vjudge.net/status/dataById"
 			req, _ := http.NewRequest("POST", apiURL, strings.NewReader(postData.Encode()))
-			req.Header.Add("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
-			req.Header.Add("Content-Length", strconv.Itoa(len(postData.Encode())))
+			vjudge.SetPostHeaders(req)
 
 			response, err := model.Client.Do(req)
 			errorhandling.Check(err)

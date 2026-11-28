@@ -8,7 +8,7 @@ import (
 	"github.com/nahidhasan98/ajudge/model"
 )
 
-//Search function for searching problem in DimikOJ
+// Search function for searching problem in DimikOJ
 func Search(sQuery string) []model.ProblemList {
 	defer errorhandling.Recovery() //for panic() error errorhandling.Recovery
 

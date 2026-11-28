@@ -9,6 +9,7 @@ import (
 	"github.com/PuerkitoBio/goquery"
 	"github.com/nahidhasan98/ajudge/errorhandling"
 	"github.com/nahidhasan98/ajudge/model"
+	"github.com/nahidhasan98/ajudge/oj/toph"
 	"github.com/nahidhasan98/ajudge/oj/uri"
 	"github.com/nahidhasan98/ajudge/oj/vjudge"
 )
@@ -32,7 +33,7 @@ func GetLanguage(w http.ResponseWriter, r *http.Request) {
 
 	//first collecting language list for this OJ_problem from the website directly
 	if OJ == "URI" {
-		apiURL := "https://www.beecrowd.com.br/judge/en/problems/view/" + pNum
+		apiURL := "https://judge.beecrowd.com/en/problems/view/" + pNum
 		response := uri.GETRequest(apiURL)
 		defer response.Body.Close()
 
@@ -58,6 +59,17 @@ func GetLanguage(w http.ResponseWriter, r *http.Request) {
 				value = strings.ReplaceAll(value, `s]`, `s for timelimit]`)
 				model.LanguagePack[key] = value
 			}
+			w.Header().Set("Content-Type", "application/json")
+			b, _ := json.Marshal(model.LanguagePack)
+			w.Write(b)
+			return
+		}
+	}
+	if OJ == "Toph" { //Toph language ids change over time, so ask Toph directly
+		for _, l := range toph.Languages(toph.ProblemID(pNum)) {
+			model.LanguagePack[l.ID] = l.Label
+		}
+		if len(model.LanguagePack) > 0 {
 			w.Header().Set("Content-Type", "application/json")
 			b, _ := json.Marshal(model.LanguagePack)
 			w.Write(b)

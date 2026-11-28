@@ -25,7 +25,7 @@ var (
 	//Client variable
 	Client = &http.Client{
 		Jar:     CookieJar,
-		Timeout: 6 * time.Second, //limiting time to 3 seconds for http request
+		Timeout: 20 * time.Second, //limiting time for http request
 	}
 
 	//Store variable

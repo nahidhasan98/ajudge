@@ -9,16 +9,17 @@ import (
 
 var hiddenToken = ""
 
-//GETRequest function for http GET request
+// GETRequest function for http GET request
 func GETRequest(apiURL string) *http.Response {
 	defer errorhandling.Recovery() //for panic() error errorhandling.Recovery
 
 	req, err := http.NewRequest("GET", apiURL, nil)
-	errorhandling.Check(err)
-	req.Header.Add("Content-Type", "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9")
+	if err != nil {
+		errorhandling.Check(err)
+		return model.EmptyResponse(http.StatusBadRequest)
+	}
+	req.Header.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
 
-	response, err := model.Client.Do(req)
-	errorhandling.Check(err)
-
-	return response
+	//never nil; skips the site for a while if it is down
+	return model.DoSite("DimikOJ", req)
 }

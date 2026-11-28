@@ -3,6 +3,7 @@ package toph
 import (
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 
 	"github.com/PuerkitoBio/goquery"
@@ -11,65 +12,61 @@ import (
 	"github.com/nahidhasan98/ajudge/vault"
 )
 
-//Login function for login to Toph
+// isLoggedIn checks the page header for a link to our own profile
+func isLoggedIn(document *goquery.Document) bool {
+	return document.Find("a[href='/u/"+vault.TophUsername+"']").Length() > 0
+}
+
+// Login function for login to Toph
 func Login() string {
 	defer errorhandling.Recovery() //for panic() error Recovery
 
-	apiURL := "https://toph.co"
-	response := GETRequest(apiURL)
+	response := GETRequest("https://toph.co")
 	defer response.Body.Close()
 
 	document, err := goquery.NewDocumentFromReader(response.Body)
 	errorhandling.Check(err)
 
-	//finding loggin info
-	resp := document.Find("a[href='/u/ajudge.bd']").Text()
-	resp = strings.TrimSpace(resp)
-
 	//getting for later usesage (for submit)
 	getToken(document)
 
-	if resp != "A Judgeajudge.bdProfile" { //if not already logged in - then try to login
-		apiURL := "https://toph.co/login"
-		postData := url.Values{
-			"handle":   {vault.TophUsername},
-			"password": {vault.TophPassword},
-		}
-
-		req, err := http.NewRequest("POST", apiURL, strings.NewReader(postData.Encode()))
-		errorhandling.Check(err)
-		req.Header.Add("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
-		response, err := model.Client.Do(req)
-		errorhandling.Check(err)
-		defer response.Body.Close()
-
-		document, err := goquery.NewDocumentFromReader(response.Body)
-		errorhandling.Check(err)
-
-		resp := document.Find("a[href='/u/ajudge.bd']").Text()
-		resp = strings.TrimSpace(resp)
-		//fmt.Println("Login=", resp)
-
-		//getting for later usesage (for submit)
-		getToken(document)
-
-		if resp != "A Judgeajudge.bd" { //successful login page has somthing like this
-			return "failed"
-		}
+	if isLoggedIn(document) {
+		return "success"
 	}
-	//already logged in
-	return "success"
+
+	postData := url.Values{
+		"handle":   {vault.TophUsername},
+		"password": {vault.TophPassword},
+	}
+
+	req, err := http.NewRequest("POST", "https://toph.co/login", strings.NewReader(postData.Encode()))
+	errorhandling.Check(err)
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
+	req.Header.Set("User-Agent", UserAgent)
+	response2, err := model.Client.Do(req) //redirects to home page after login
+	if err != nil {
+		errorhandling.Check(err)
+		return "failed"
+	}
+	defer response2.Body.Close()
+
+	document, err = goquery.NewDocumentFromReader(response2.Body)
+	errorhandling.Check(err)
+
+	getToken(document)
+
+	if isLoggedIn(document) {
+		return "success"
+	}
+	return "failed"
 }
 
+// the page has `toph.options.tokenId` (usage) before `tokenId:"..."` (value), so match the value form only
+var tokenRegex = regexp.MustCompile(`tokenId:\s*"([A-Za-z0-9]+)"`)
+
 func getToken(document *goquery.Document) {
-	result := document.Find("script").Text()
-	result = strings.TrimSpace(result)
-
-	need := "tokenId"
-	index := strings.Index(result, need)
-
-	tk := result[index+9 : index+41] //token length is 32
-	tokenID = "Token " + tk
-
-	//fmt.Println("Token=", tokenID)
+	m := tokenRegex.FindStringSubmatch(document.Find("script").Text())
+	if len(m) == 2 {
+		tokenID = "Token " + m[1]
+	}
 }

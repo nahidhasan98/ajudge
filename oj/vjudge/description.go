@@ -2,6 +2,7 @@ package vjudge
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/url"
 	"os"
@@ -37,7 +38,7 @@ func ProbDes(OJ, pNum string) (string, bool, int) {
 	document, err := goquery.NewDocumentFromReader(response.Body)
 	errorhandling.Check(err)
 
-	model.PTitle = document.Find("div[id='prob-title']").Find("h2").Text()
+	model.PTitle = strings.TrimSpace(document.Find("div[id='prob-title']").Find("h2").Text())
 	//got prob title
 
 	if model.PTitle != "" { //if desired problem exist //getting time & memory Limit
@@ -47,40 +48,56 @@ func ProbDes(OJ, pNum string) (string, bool, int) {
 			Title   string `json:"title"`
 			Content string `json:"content"`
 		}
+		type descBrief struct {
+			Key          int64  `json:"key"`
+			Version      int64  `json:"version"`
+			Lang         string `json:"lang"`
+			MainOfficial bool   `json:"mainOfficial"`
+			Official     bool   `json:"official"`
+		}
 		type limitation struct {
 			Properties    []properties `json:"properties"`
 			SubmitMethods []bool       `json:"submitMethods"` //vj returns [bot, My Account, Archive]
 			Status        int          `json:"status"`
-			// Languages      int          `json:"languages"`
+			DescBriefs    []descBrief  `json:"descBriefs"`
 		}
 		var limit limitation
 		json.Unmarshal([]byte(resProperties), &limit)
 
-		allowSubmit = limit.SubmitMethods[0]
+		if len(limit.SubmitMethods) > 0 {
+			allowSubmit = limit.SubmitMethods[0]
+		}
 		status = limit.Status
 
-		//some problem has 1(time/memory/source) limit, some has 2(time,memory) limits, some has 3(time,memory,source) limits
-		for k := 0; k <= model.Min(2, len(limit.Properties)-1); k++ { //so we'll look for max 3 times
-			text := limit.Properties[k].Title
-			need1 := "limit"
-			need2 := "Limit"
-			index1 := strings.Index(text, need1)
-			index2 := strings.Index(text, need2)
-
-			if index1 != -1 || index2 != -1 {
-				if text == "Time limit" || text == "Case time limit" {
-					model.PTimeLimit = limit.Properties[k].Content
-				} else if text == "Memory limit" || text == "Mem limit" {
-					model.PMemoryLimit = limit.Properties[k].Content
-				} else if text == "Code length Limit" {
-					model.PSourceLimit = limit.Properties[k].Content
+		//VJudge now uses keys like "time_limit", "mem_limit", "code_length_limit" (older: "Time limit", "Memory limit" ...)
+		for _, prop := range limit.Properties {
+			key := strings.ToLower(strings.ReplaceAll(strings.TrimSpace(prop.Title), " ", "_"))
+			switch key {
+			case "time_limit", "case_time_limit":
+				if model.PTimeLimit == "" {
+					model.PTimeLimit = prop.Content
 				}
+			case "mem_limit", "memory_limit":
+				model.PMemoryLimit = prop.Content
+			case "code_length_limit", "source_limit", "code_length":
+				model.PSourceLimit = prop.Content
 			}
 		}
 		//got time, memory & source limit
 
 		//getting problem description
-		model.PDesSrcVJ, _ = document.Find("iframe").Attr("src")
+		//older VJudge put the link in the iframe src, now it is built in JS from descBriefs
+		model.PDesSrcVJ, _ = document.Find("iframe#frame-description").Attr("src")
+		if model.PDesSrcVJ == "" && len(limit.DescBriefs) > 0 {
+			chosen := limit.DescBriefs[0]
+			for _, d := range limit.DescBriefs { //prefer main official english statement
+				if d.MainOfficial {
+					chosen = d
+					break
+				}
+			}
+			model.PDesSrcVJ = fmt.Sprintf("/problem/description/%d?%d", chosen.Key, chosen.Version)
+		}
 
 		apiURL := "https://vjudge.net" + model.PDesSrcVJ //prob description link
 		response := GETRequest(apiURL)

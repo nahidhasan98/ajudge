@@ -20,6 +20,10 @@ func Login() string {
 	response := GETRequest(apiURL)
 	defer response.Body.Close()
 
+	if model.SiteDown("DimikOJ") { //site unreachable (down or behind a bot challenge)
+		return "failed"
+	}
+
 	document, err := goquery.NewDocumentFromReader(response.Body)
 	errorhandling.Check(err)
 

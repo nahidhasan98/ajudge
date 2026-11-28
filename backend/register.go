@@ -12,7 +12,7 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
-//EmailVerifiation function for verify registerd email
+// EmailVerifiation function for verify registerd email
 func EmailVerifiation(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=UTF-8")
 

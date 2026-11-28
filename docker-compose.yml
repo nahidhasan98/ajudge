@@ -14,6 +14,6 @@ services:
     image: ajudge # this will be image name
     container_name: ajudge # a container will be created with this name
     ports:
-      - "8080:8080"
+      - "6001:6001"
     depends_on:
       - mongodb # our database service
