@@ -1,0 +1,47 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8"/>
+    <title></title>
+    <script>
+  (function () {
+    try {
+      const storedTheme = localStorage.getItem('theme') || 'auto';
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const effectiveTheme = storedTheme === 'auto'
+          ? (prefersDark ? 'dark' : 'light')
+          : storedTheme;
+      document.documentElement.setAttribute('data-bs-theme', effectiveTheme);
+      document.documentElement.style.setProperty('color-scheme', effectiveTheme);
+    } catch (e) {
+    }
+  })();
+</script>
+
+<script defer src="/static/bundle/efa7d47ed567ce6ec4fd.js"></script><script defer src="/static/bundle/72f19044b39cee1af034.js"></script><script defer src="/static/bundle/a58f481315d7a9617f38.js"></script><script defer src="/static/bundle/28cd6113d3c0123fe077.js"></script><script defer src="/static/bundle/e146438a76820eb69ccd.js"></script><script defer src="/static/bundle/a563b3ccbe1d371400e9.js"></script><script defer src="/static/bundle/8a58156bda78b245f556.js"></script><script defer src="/static/bundle/e1efb8287e5d38513169.js"></script><link href="/static/bundle/e9dc855184be8526c1d6.css" rel="stylesheet"><link href="/static/bundle/1cc39c5f99ce0722b157.css" rel="stylesheet"><link href="/static/bundle/a2d6def48179e2e5097c.css" rel="stylesheet"></head>
+
+<body>
+<div class="container" id="description-container"></div>
+<textarea class="data-json-container" style="display: none">{"lang":"en","trustable":true,"sections":[{"title":"","value":{"format":"HTML","content":"Calculate \u003ci\u003eA + B\u003c/i\u003e.\u003cbr\u003e"}},{"title":"Input","value":{"format":"HTML","content":"Each line will contain two integers \u003ci\u003eA\u003c/i\u003e and \u003ci\u003eB\u003c/i\u003e. Process to end of file.\u003cbr\u003e"}},{"title":"Output","value":{"format":"HTML","content":"For each case, output \u003ci\u003eA + B\u003c/i\u003e in one line.\u003cbr\u003e"}},{"title":"Sample","value":{"format":"HTML","content":"\u003ctable class\u003d\u0027vjudge_sample\u0027\u003e\n\u003cthead\u003e\n  \u003ctr\u003e\n    \u003cth\u003eInput\u003c/th\u003e\n    \u003cth\u003eOutput\u003c/th\u003e\n  \u003c/tr\u003e\n\u003c/thead\u003e\n\u003ctbody\u003e\n  \u003ctr\u003e\n    \u003ctd\u003e\u003cpre\u003e1 1\r\n\u003c/pre\u003e\u003c/td\u003e\n    \u003ctd\u003e\u003cpre\u003e2\r\n\u003c/pre\u003e\u003c/td\u003e\n  \u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e\n"}}]}</textarea>
+
+<script type="text/javascript">basePath = "";</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a62432454c343761',t:'MTc5NTk4MjQwMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62432454c343761',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+
+</html>

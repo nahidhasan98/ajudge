@@ -1,0 +1,395 @@
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+  (function () {
+    try {
+      const storedTheme = localStorage.getItem('theme') || 'auto';
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const effectiveTheme = storedTheme === 'auto'
+          ? (prefersDark ? 'dark' : 'light')
+          : storedTheme;
+      document.documentElement.setAttribute('data-bs-theme', effectiveTheme);
+      document.documentElement.style.setProperty('color-scheme', effectiveTheme);
+    } catch (e) {
+    }
+  })();
+</script>
+
+
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-374JLX1715"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-374JLX1715', {
+      
+        'user_id': 'testbot'
+      
+    });
+  </script>
+
+
+
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9098591903020457" crossorigin="anonymous"></script>
+
+
+<meta http-equiv="content-type" content="text/html; charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="keywords" content="Online Judge, vjudge, OJ, Virtual Judge, ICPC, OnlineJudge"/>
+<meta name="robots" content="index, follow"/>
+<link rel="icon" type="image/x-icon" href="/static/favicon.ico"/>
+
+    <title>Theatre Square - CodeForces 1A - Virtual Judge</title>
+
+    <meta property="og:url" content="https://vjudge.net/problem/CodeForces-1A"/>
+    <meta property="og:type" content="website"/>
+    <meta property="og:title" content="Theatre Square - Virtual Judge"/>
+    <meta property="og:description"
+          content="Contest [Theatre Square] in Virtual Judge"/>
+<script defer src="/static/bundle/efa7d47ed567ce6ec4fd.js"></script><script defer src="/static/bundle/72f19044b39cee1af034.js"></script><script defer src="/static/bundle/a58f481315d7a9617f38.js"></script><script defer src="/static/bundle/2c8fbf0065187ebe8c87.js"></script><script defer src="/static/bundle/433b5996d77c9bca7f8d.js"></script><script defer src="/static/bundle/c6cc160629c5e1b2b6d7.js"></script><script defer src="/static/bundle/2fcd459795723c1b4af6.js"></script><script defer src="/static/bundle/7cb06d79514a76327e2f.js"></script><script defer src="/static/bundle/a563b3ccbe1d371400e9.js"></script><script defer src="/static/bundle/8a58156bda78b245f556.js"></script><script defer src="/static/bundle/817ddf6453c7b5818b0c.js"></script><script defer src="/static/bundle/3c6b10514d4386108f00.js"></script><script defer src="/static/bundle/47dbe329a86cc9715bab.js"></script><script defer src="/static/bundle/7677798234a96b0c3da9.js"></script><script defer src="/static/bundle/c4cf3ab02b2a72241ace.js"></script><script defer src="/static/bundle/9b7d7ea59bed9a770a0a.js"></script><script defer src="/static/bundle/072e18c1fb69f2ab175b.js"></script><link href="/static/bundle/e9dc855184be8526c1d6.css" rel="stylesheet"><link href="/static/bundle/54cc09eb99da70129789.css" rel="stylesheet"><link href="/static/bundle/3c560bb592a17bcd0086.css" rel="stylesheet"><link href="/static/bundle/df8e02b21dd8f60cfe0d.css" rel="stylesheet"><link href="/static/bundle/1cc39c5f99ce0722b157.css" rel="stylesheet"><link href="/static/bundle/5b369a3b0927a95ebdb2.css" rel="stylesheet"></head>
+
+<body>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<nav class="navbar navbar-expand-sm navbar-dark bg-dark prod" id="top-nav">
+    <button class="navbar-toggler d-sm-none" type="button" data-bs-toggle="collapse"
+            data-bs-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false"
+            aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarResponsive">
+        <a class="navbar-brand" href="/">
+            <img src="/static/bundle/11b24ab2156955d8f3fa.ico" height="30"/>
+            <span data-i18n="top.nav.home"></span>
+        </a>
+        <ul class="navbar-nav top-nav-primary">
+            <li class="nav-item" id="nav-problem">
+                <a class="nav-link" href="/problem" data-i18n="top.nav.problem"></a>
+            </li>
+            <li class="nav-item" id="nav-status">
+                <a class="nav-link" href="/status" data-i18n="top.nav.status"></a>
+            </li>
+            <li class="nav-item" id="nav-contest">
+                <a class="nav-link" href="/contest" data-i18n="top.nav.contest"></a>
+            </li>
+            <li class="nav-item" id="nav-workbook">
+                <a class="nav-link" href="/workbook" data-i18n="top.nav.workbook"></a>
+            </li>
+            <li class="nav-item" id="nav-user">
+                <a class="nav-link" href="/user" data-i18n="top.nav.user"></a>
+            </li>
+            <li class="nav-item" id="nav-group">
+                <a class="nav-link" href="/group" data-i18n="top.nav.group"></a>
+            </li>
+            <li class="nav-item" id="nav-article">
+                <a class="nav-link" href="/article" data-i18n="top.nav.article"></a>
+            </li>
+            <li class="nav-item" id="nav-comment">
+                <a class="nav-link" href="/comment" data-i18n="top.nav.forum"></a>
+            </li>
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="javascript:void(0)" id="helpDropdown" data-bs-toggle="dropdown" data-i18n="top.nav.help"></a>
+                <div class="dropdown-menu dropdown-menu-start">
+                    <a class="dropdown-item" href="/article/2771">
+                        <i class="fa fa-question-circle-o"></i>
+                        <span data-i18n="top.nav.faq"></span>
+                    </a>
+                    <a class="dropdown-item" href="/article/97">
+                        <i class="fa fa-bug"></i>
+                        <span data-i18n="top.nav.bf"></span>
+                    </a>
+                    <a class="dropdown-item" href="/article/96">
+                        <i class="fa fa-lightbulb-o"></i>
+                        <span data-i18n="top.nav.suggestions"></span>
+                    </a>
+                    <a class="dropdown-item" href="javascript:void(0)" id="contact-us">
+                        <i class="fa fa-headphones"></i>
+                        <span data-i18n="top.nav.contact"></span>
+                    </a>
+                </div>
+            </li>
+            
+        </ul>
+        <ul class="navbar-nav top-nav-secondary ms-sm-auto">
+            <li class="nav-item top-nav-theme-item">
+                <a class="nav-link" href="javascript:void(0)" id="switchTheme"></a>
+            </li>
+            <li class="nav-item dropdown top-nav-locale-item">
+                <a class="nav-link dropdown-toggle" href="javascript:void(0)" id="switchLocale" data-bs-toggle="dropdown" data-i18n="top.nav.locale"></a>
+                <div class="dropdown-menu dropdown-menu-end switch-locale-dropdown"></div>
+            </li>
+            
+                
+                    <li class="nav-item dropdown top-nav-user-item">
+                        <a class="nav-link dropdown-toggle" href="javascript:void(0)" id="userNameDropdown" data-bs-toggle="dropdown">testbot</a>
+                        <div class="dropdown-menu dropdown-menu-end user-dropdown">
+                            <a class="dropdown-item" href="/user/testbot" data-i18n="top.nav.profile"></a>
+                            <a class="dropdown-item" href="/user/remoteAccounts?oj=CodeForces" data-i18n="top.nav.manage_accounts"></a>
+                            <a class="dropdown-item" href="/team/mine" data-i18n="team.mine"></a>
+                            <a class="dropdown-item message" href="/message" data-i18n="top.nav.message"></a>
+                        </div>
+                    </li>
+                    <li class="nav-item top-nav-logout-item">
+                        <a class="nav-link logout" href="javascript:void(0)" data-i18n="top.nav.logout"></a>
+                    </li>
+                
+                
+            
+        </ul>
+    </div>
+</nav>
+<div id="page-panel-toggle-slot"></div>
+
+
+<div class="page-panel-toggle-host d-none">
+    <button type="button"
+            class="btn btn-outline-light page-panel-toggle problem-panels-toggle d-none"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#prob-left-panel"
+            aria-controls="prob-left-panel">
+        <i class="fa fa-bars" aria-hidden="true"></i>
+    </button>
+</div>
+
+<div class="container-md">
+    <div class="row fixed-left-panel-layout">
+        <div class="offcanvas-md offcanvas-start problem-side-panel-column fixed-left-panel"
+             id="prob-left-panel"
+             tabindex="-1"
+             aria-labelledby="problem-panels-title">
+            <div class="offcanvas-header d-md-none">
+                <h5 class="offcanvas-title" id="problem-panels-title" data-i18n="button.panels"></h5>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="offcanvas"
+                        data-bs-target="#prob-left-panel"
+                        aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body problem-side-panel-body">
+            <div class="alert alert-danger problem-side-panel-alert" role="alert" id="prob-alert" style="display: none"></div>
+
+            <div id="prob-operation" class="problem-side-panel-section">
+                <div class="row">
+                    <div class="col-12">
+                        <button type="button" class="btn" id="btn-submit" data-bs-toggle="tooltip"></button>
+                    </div>
+                </div>
+
+                
+
+                <div class="row">
+                    <div class="col-6">
+                        <a href="/status#un=&OJId=CodeForces&probNum=1A&res=all&orderBy=run_id&language="
+                           target="_blank"
+                           class="btn btn-secondary"
+                           id="btn-problem-status">
+                            <i class="fa fa-list"></i>
+                            <span data-i18n="status._"></span>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <button type="button" class="btn btn-secondary" id="btn-leader-board">
+                            <i class='fa fa-list-ol'></i>
+                            <span data-i18n="problem.view.leaderboard"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-6">
+                        <button type="button" class="btn btn-secondary" id="btn-solutions">
+                            <span class="solution-count"></span>
+                            <span data-i18n="problem.view.solutions"></span>
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button type="button" class="btn btn-secondary" id="btn-used-in-contests">
+                            <i class="fa fa-trophy"></i>
+                            <span data-i18n="problem.view.used_in_contests.button"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-6">
+                        <a href="javascript:void(0)" data-bs-toggle="tooltip" class="recrawl btn btn-secondary">
+                            <i class='fa fa-refresh'></i>
+                            <span data-i18n="problem.view.recrawl"></span>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="javascript:void(0)" class="gpt_translate btn btn-secondary" data-i18n-title="problem.view.translation_tip">
+                            <img src="/static/bundle/21463976b30d84e25348.svg" style="fill: blue; height: 14px; margin-bottom: 3px;"/>
+                            <span data-i18n="problem.view.translation"></span>
+                        </a>
+                    </div>
+                </div>
+
+                
+            </div>
+
+            <div id="prob-properties" class="problem-side-panel-section">
+                <dl class="card row"></dl>
+            </div>
+
+            <div id="prob-statistics" class="problem-side-panel-section">
+                <dl class="card row"></dl>
+            </div>
+
+            <div id="prob-my-sols" class="problem-side-panel-section"></div>
+
+            <div id="prob-descriptions" class="problem-side-panel-section">
+                <div id="prob-descs-toolbar"></div>
+                <ul class="list-group" id="prob-descs"></ul>
+            </div>
+
+            <div class="row" style="margin-top: 20px;">
+                <ins class="adsbygoogle"
+                     style="display:block"
+                     data-ad-client="ca-pub-9098591903020457"
+                     data-ad-slot="9316078395"
+                     data-ad-format="auto"
+                     data-full-width-responsive="true"></ins>
+                <script>
+                  (adsbygoogle = window.adsbygoogle || []).push({});
+                </script>
+            </div>
+            </div>
+
+        </div>
+
+        <div class="fixed-main-panel" id="prob-right-panel">
+            <div class="row">
+                <div id="prob-title">
+                    <h2><i id="btn-fav"></i> Theatre Square</h2>
+                    <span id="problem-visibility-badge"
+                          class="badge problem-title-badge problem-title-badge-private d-none"
+                          data-i18n="problem.view.title_badges.private"></span>
+                    <span id="problem-owner-badge"
+                          class="badge problem-title-badge problem-title-badge-owner d-none"
+                          data-i18n="problem.view.title_badges.owner"></span>
+                    <span class="origin">
+                        <a href="/problem/CodeForces-1A/origin"
+                           target="_blank">
+                            CodeForces - 1A
+                            <i class='fa fa-external-link'></i>
+                        </a>
+                    </span>
+                </div>
+            </div>
+
+            <div class="row">
+                <iframe id="frame-description"
+                        width="100%"
+                        height="2048px"
+                        frameborder="0"
+                        scrolling="no">
+                </iframe>
+            </div>
+
+            <div id="problem_discuss" class="row"></div>
+        </div>
+
+    </div>
+</div>
+
+
+
+<textarea style="display: none" name="dataJson">{"isProblemOwner":false,"prob":"1A","languages":{"88":"Kotlin 1.9.21","89":"GNU G++20 13.2 (64 bit, winlibs)","67":"Ruby 3.2.2","28":"D DMD32 v2.105.0","91":"GNU G++23 14.2 (64 bit, msys2)","70":"PyPy 3.10 (7.3.15, 64bit)","51":"PascalABC.NET 3.8.3","96":"C# 13, .NET SDK 9","97":"F# 9, .NET SDK 9","31":"Python 3.13.2","75":"Rust 1.89.0 (2021)","54":"GNU G++17 7.3.0","32":"Go 1.22.2","98":"Rust 1.89.0 (2024)","99":"Kotlin 2.2.0","55":"Node.js 15.8.0 (64bit)","12":"Haskell GHC 8.10.1","34":"JavaScript V8 4.8.0","79":"C# 10, .NET SDK 6.0","13":"Perl 5.20.1","36":"Java 8 32bit","19":"OCaml 4.02.1","3":"Delphi 7","4":"Free Pascal 3.2.2","6":"PHP 8.1.7","7":"Python 2.7.18","9":"C# Mono 6.8","83":"Kotlin 1.7.20","40":"PyPy 2.7.13 (7.3.0)","41":"PyPy 3.6.9 (7.3.0)","20":"Scala 2.12.8","43":"GNU GCC C11 5.1.0","65":"C# 8, .NET Core 3.1","87":"Java 21 64bit"},"visibility":"PUBLIC","canManageProblem":false,"accepted":false,"isFav":false,"solutionCount":0,"hasStatementAccess":true,"oj":"CodeForces","crawling":false,"attempted":false,"problemId":19972,"descBriefs":[{"key":315386361955753,"updateDate":"2026-11-21","version":1795218209000,"author":"System","authorKey":"main","type":"main","lang":"en","langDisplay":"English","official":true,"mainOfficial":true,"publicVisible":true,"remarks":"Initialization."},{"key":488579658942586,"updateDate":"2026-11-24","version":1795489575000,"author":"GPT","authorKey":"translator:1281309:ja","authorUserId":1281309,"type":"translator","statementKey":"ja","lang":"ja","langDisplay":"日本語","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/1281309","remarks":"Translated by gpt-6-luna"},{"key":426231426341683,"updateDate":"2026-10-24","version":1792814060000,"author":"windCross","authorKey":"user:957841","authorUserId":957841,"type":"user","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/957841?v\u003d1747417066","remarks":"Forked from System\u0027s version (2026-10-23)"},{"key":426242023031203,"updateDate":"2026-10-23","version":1792767479000,"author":"GPT","authorKey":"translator:1281309:tr","authorUserId":1281309,"type":"translator","statementKey":"tr","lang":"tr","langDisplay":"Türkçe","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/1281309","remarks":"Translated by gpt-6-luna"},{"key":430056293241969,"updateDate":"2026-09-25","version":1790338047000,"author":"GPT","authorKey":"translator:1281309:hi","authorUserId":1281309,"type":"translator","statementKey":"hi","lang":"hi","langDisplay":"हिन्दी","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/1281309","remarks":"Translated by gpt-5.6-luna"},{"key":374865933712243,"updateDate":"2026-09-12","version":1789213016000,"author":"GPT","authorKey":"translator:1281309:zh","authorUserId":1281309,"type":"translator","statementKey":"zh","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/1281309","remarks":"Translated by gpt-5.6-luna"},{"key":455589158375827,"updateDate":"2026-04-07","version":1775495065000,"author":"camshie","authorKey":"user:551065","authorUserId":551065,"type":"user","lang":"es","langDisplay":"Español","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/03ec32a15d4a68480b378e03337667c0?d\u003didenticon","remarks":"Forked from GPT\u0027s version (2025-04-17)"},{"key":391161194744658,"updateDate":"2026-01-20","version":1768847261000,"author":"GPT","authorKey":"translator:1281309:az","authorUserId":1281309,"type":"translator","statementKey":"az","lang":"az","langDisplay":"Azərbaycan","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/1281309","remarks":"[Azərbaycan] translation by LLM (gpt-4.1-mini)"},{"key":388299569764394,"updateDate":"2025-12-12","version":1765528784000,"author":"hoainiem","authorKey":"user:597430","authorUserId":597430,"type":"user","lang":"de","langDisplay":"Deutsch","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/597430?v\u003d1683792313","remarks":"Forked from System Crawler\u0027s version (2025-12-10)"},{"key":377996959063250,"updateDate":"2025-11-27","version":1764258370000,"author":"GPT","authorKey":"translator:1281309:ar","authorUserId":1281309,"type":"translator","statementKey":"ar","lang":"ar","langDisplay":"اَلْعَرَبِيَّةُ","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/1281309","remarks":"[اَلْعَرَبِيَّةُ] translation by LLM (gpt-4.1-mini)"},{"key":399327588392829,"updateDate":"2025-09-24","version":1758663235000,"author":"zhl_yu","authorKey":"user:930457","authorUserId":930457,"type":"user","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/f8667376b83dc4d002c90529013f04dc?d\u003dwavatar","remarks":"Forked from GPT_zh\u0027s version (2025-08-26)"},{"key":399878354774119,"updateDate":"2025-09-15","version":1757936156000,"author":"whitebear13579","authorKey":"user:885239","authorUserId":885239,"type":"user","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/e5dc9da7d00a49127b11fe7173698ec6?d\u003drobohash","remarks":"Forked from System Crawler\u0027s version (2025-09-12)"},{"key":396581781511342,"updateDate":"2025-08-30","version":1756529833000,"author":"GPT","authorKey":"translator:1281309:ko","authorUserId":1281309,"type":"translator","statementKey":"ko","lang":"ko","langDisplay":"한국어","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/1281309","remarks":"[한국어] translation by LLM (gpt-4.1-mini)"},{"key":403795881012067,"updateDate":"2025-08-10","version":1754819851000,"author":"CP_II","authorKey":"user:1164347","authorUserId":1164347,"type":"user","lang":"en","langDisplay":"English","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/4d66fa90e4501c6ae4fa2b78ff17451b?d\u003drobohash","remarks":"Forked from System Crawler\u0027s version (2025-07-26)"},{"key":404391159758476,"updateDate":"2025-08-05","version":1754354878000,"author":"DeepSeek","authorKey":"translator:1281311:pt","authorUserId":1281311,"type":"translator","statementKey":"pt","lang":"pt","langDisplay":"português","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/a34f8923c2662b4ba8d1d53b114ca371?d\u003drobohash","remarks":"[português] translation by LLM (deepseek-chat)"},{"key":401062150814214,"updateDate":"2025-07-28","version":1753641548000,"author":"DeepSeek","authorKey":"translator:1281311:ar","authorUserId":1281311,"type":"translator","statementKey":"ar","lang":"ar","langDisplay":"اَلْعَرَبِيَّةُ","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/a34f8923c2662b4ba8d1d53b114ca371?d\u003drobohash","remarks":"[اَلْعَرَبِيَّةُ] translation by LLM (deepseek-chat)"},{"key":400960922982704,"updateDate":"2025-07-24","version":1753327946000,"author":"DeepSeek","authorKey":"translator:1281311:ja","authorUserId":1281311,"type":"translator","statementKey":"ja","lang":"ja","langDisplay":"日本語","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/a34f8923c2662b4ba8d1d53b114ca371?d\u003drobohash","remarks":"[日本語] translation by LLM (deepseek-chat)"},{"key":409872614906342,"updateDate":"2025-07-24","version":1753327910000,"author":"DeepSeek","authorKey":"translator:1281311:zh","authorUserId":1281311,"type":"translator","statementKey":"zh","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/a34f8923c2662b4ba8d1d53b114ca371?d\u003drobohash","remarks":"[简体中文] translation by LLM (deepseek-chat)"},{"key":406415251781610,"updateDate":"2025-05-10","version":1746814586000,"author":"IAUM_Farsi","authorKey":"user:1134449","authorUserId":1134449,"type":"user","lang":"fa","langDisplay":"فارسی","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/fa596a65a733da66628106ec45fdcbf5?d\u003didenticon","remarks":"Forked from System Crawler\u0027s version (2025-05-03)"},{"key":412704727470962,"updateDate":"2025-04-21","version":1745239046000,"author":"CEWATLAC","authorKey":"user:612785","authorUserId":612785,"type":"user","lang":"en","langDisplay":"English","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/8542ae19a12dc1f6a8c5df62fb22e609?d\u003dmonsterid","remarks":"test ahmed"},{"key":374758714755656,"updateDate":"2025-04-17","version":1744858935000,"author":"GPT","authorKey":"translator:1281309:es","authorUserId":1281309,"type":"translator","statementKey":"es","lang":"es","langDisplay":"Español","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/1281309","remarks":"[Español] translation by LLM (gpt-4.1-mini-2025-04-14)"},{"key":413242907053292,"updateDate":"2025-04-14","version":1744640477000,"author":"forelax","authorKey":"user:215002","authorUserId":215002,"type":"user","lang":"en","langDisplay":"English","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/67e9c2af011426fbf8b93049768c95a3?d\u003dretro","remarks":"Forked from System Crawler\u0027s version (2025-04-12)"},{"key":415914690516189,"updateDate":"2025-03-06","version":1741272289000,"author":"Mefe123","authorKey":"user:961694","authorUserId":961694,"type":"user","lang":"tr","langDisplay":"Türkçe","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/36b3aae88e5e7e8345a6d06c4f7ed1a8?d\u003drobohash","remarks":"Forked from System Crawler\u0027s version (2025-02-28)"},{"key":417235319243622,"updateDate":"2025-02-13","version":1739430223000,"author":"hamdanrifai","authorKey":"user:899310","authorUserId":899310,"type":"user","lang":"id","langDisplay":"Bahasa Indonesia","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/2572ed6332feea942d920f0ddf4537de?d\u003drobohash","remarks":"Forked from GPT_id\u0027s version (2025-02-01)"},{"key":417536981447313,"updateDate":"2025-02-01","version":1738413897000,"author":"GPT","authorKey":"translator:1281309:id","authorUserId":1281309,"type":"translator","statementKey":"id","lang":"id","langDisplay":"Bahasa Indonesia","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/1281309","remarks":"[Bahasa Indonesia] translation by OpenAI (gpt-4o-mini-2024-07-18)"},{"key":352342293218221,"updateDate":"2024-10-09","version":1728464861000,"author":"code101001","authorKey":"user:956864","authorUserId":956864,"type":"user","lang":"en","langDisplay":"English","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/3602ada3d4bdf2bb4711cdc21b664bff?d\u003dmonsterid","remarks":"Forked from System Crawler\u0027s version (2024-10-08)"},{"key":353124763061318,"updateDate":"2024-09-19","version":1726747046000,"author":"GPT","authorKey":"translator:1281309:ru","authorUserId":1281309,"type":"translator","statementKey":"ru","lang":"ru","langDisplay":"русский язык","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/1281309","remarks":"[русский язык] translation by OpenAI (gpt-4o-mini-2024-07-18)"},{"key":353498637528969,"updateDate":"2024-09-13","version":1726227944000,"author":"IUS_CP","authorKey":"user:990044","authorUserId":990044,"type":"user","lang":"en","langDisplay":"English","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/1d50259c176fb9b788f679defae46ae7?d\u003didenticon","remarks":"Forked from System Crawler\u0027s version (2024-09-13)"},{"key":353538060147591,"updateDate":"2024-09-13","version":1726221728000,"author":"011171134","authorKey":"user:180742","authorUserId":180742,"type":"user","lang":"en","langDisplay":"English","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/21ad4e9ac3aed0d686a09b37831f4229?d\u003dretro","remarks":"Forked from System Crawler\u0027s version (2024-09-13)"},{"key":359375362351997,"updateDate":"2024-08-27","version":1724767961000,"author":"froggyzhang","authorKey":"user:587649","authorUserId":587649,"type":"user","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/1ea2725197eb8cf8ca77fd9c088aba92?d\u003drobohash","remarks":"Forked from System Crawler\u0027s version (2024-08-23)"},{"key":357638044916437,"updateDate":"2024-08-01","version":1722482358000,"author":"GPT","authorKey":"translator:1281309:vi","authorUserId":1281309,"type":"translator","statementKey":"vi","lang":"vi","langDisplay":"Tiếng Việt","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/1281309","remarks":"[Tiếng Việt] translation by OpenAI (gpt-4o-mini-2024-07-18)"},{"key":362706981949859,"updateDate":"2024-07-26","version":1721934525000,"author":"tknguyen2004","authorKey":"user:390300","authorUserId":390300,"type":"user","lang":"en","langDisplay":"English","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/390300?v\u003d1713664468","remarks":"Forked from System Crawler\u0027s version (2024-06-15)"},{"key":367352508395278,"updateDate":"2024-06-07","version":1717690237000,"author":"Xanlar0","authorKey":"user:757808","authorUserId":757808,"type":"user","lang":"az","langDisplay":"Azərbaycan","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/c82793ea8eb7adf4d0581aa1cb452d78?d\u003drobohash","remarks":"Xanlar"},{"key":369198272160314,"updateDate":"2024-05-08","version":1715098370000,"author":"tomasantonelli","authorKey":"user:768948","authorUserId":768948,"type":"user","lang":"es","langDisplay":"Español","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/768948?v\u003d1686005521","remarks":"Forked from GPT_es\u0027s version (2024-01-23)"},{"key":372181435785092,"updateDate":"2024-03-22","version":1711048945000,"author":"philtron_c","authorKey":"user:631160","authorUserId":631160,"type":"user","lang":"pt","langDisplay":"português","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/631160?v\u003d1723197192","remarks":"Forked from System Crawler\u0027s version (2024-03-12)"},{"key":370569486680200,"updateDate":"2024-01-16","version":1705416054000,"author":"GPT","authorKey":"translator:1281309:pt","authorUserId":1281309,"type":"translator","statementKey":"pt","lang":"pt","langDisplay":"português","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/1281309","remarks":"[português] translation by OpenAI (gpt-3.5-turbo-1106)"},{"key":374879206923740,"updateDate":"2023-10-29","version":1698561110000,"author":"2804878485","authorKey":"user:709275","authorUserId":709275,"type":"user","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/317601c313af92c84abccfbe80636211?d\u003didenticon","remarks":"Forked from maburb\u0027s version (2023-10-05)"},{"key":374570800189854,"updateDate":"2023-10-20","version":1697745229000,"author":"rohitg","authorKey":"user:280686","authorUserId":280686,"type":"user","lang":"pt","langDisplay":"português","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/b2916c615bcb57fce6f1b564cc4f7110?d\u003dretro","remarks":"Forked from System Crawler\u0027s version (2023-10-14)"},{"key":380770597242009,"updateDate":"2023-10-05","version":1696501485000,"author":"maburb","authorKey":"user:678668","authorUserId":678668,"type":"user","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/b5ded5a5592390da5160e6d44f1ffd8a?d\u003drobohash","remarks":"Forked from Hhl8924\u0027s version (2023-01-31)"},{"key":380498934986343,"updateDate":"2023-09-27","version":1695747192000,"author":"wageeeeeeo","authorKey":"user:798013","authorUserId":798013,"type":"user","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/f1838d89e4c8f9e45a92cddacd7debaf?d\u003didenticon","remarks":"Forked from System Crawler\u0027s version (2023-09-21)"},{"key":381086709344146,"updateDate":"2023-09-06","version":1693977322000,"author":"muddglob","authorKey":"user:574854","authorUserId":574854,"type":"user","lang":"id","langDisplay":"Bahasa Indonesia","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/9a30d7da23cd9f4572420d0d2c7c9ba8?d\u003dretro","remarks":"Forked from System Crawler\u0027s version (2023-09-03)"},{"key":382513352890491,"updateDate":"2023-08-31","version":1693451187000,"author":"JXUFE_","authorKey":"user:698500","authorUserId":698500,"type":"user","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/698500?v\u003d1667056140","remarks":"Forked from 0224709\u0027s version (2023-03-18)"},{"key":380380756156879,"updateDate":"2023-06-13","version":1686621469000,"author":"hac_empo","authorKey":"user:602549","authorUserId":602549,"type":"user","lang":"en","langDisplay":"English","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/602549?v\u003d1659623902","remarks":"Forked from System Crawler\u0027s version (2023-06-07)"},{"key":385934769958633,"updateDate":"2023-03-18","version":1679113157000,"author":"0224709","authorKey":"user:745629","authorUserId":745629,"type":"user","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/745629?v\u003d1693609424","remarks":"Forked from System Crawler\u0027s version (2023-03-18)"},{"key":382925084583145,"updateDate":"2023-01-31","version":1675172067000,"author":"Hhl8924","authorKey":"user:604771","authorUserId":604771,"type":"user","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/11c560107fef06f94634cbbd8dfcca4b?d\u003dretro","remarks":"Forked from System Crawler\u0027s version (2023-01-24)"},{"key":383913894199794,"updateDate":"2022-12-03","version":1670072551000,"author":"AIskndr","authorKey":"user:713013","authorUserId":713013,"type":"user","lang":"en","langDisplay":"English","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/713013?v\u003d1669780720","remarks":"Forked from System Crawler\u0027s version (2022-11-29)"},{"key":384713307680910,"updateDate":"2022-11-29","version":1669708830000,"author":"_unknow","authorKey":"user:711573","authorUserId":711573,"type":"user","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/e049999e482865e4a8c1325c25c4cd3b?d\u003dwavatar","remarks":"Forked from 1151987338\u0027s version (2022-10-05)"},{"key":319536782329531,"updateDate":"2022-10-05","version":1664950796000,"author":"1151987338","authorKey":"user:568524","authorUserId":568524,"type":"user","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/b3231ae736d5dc99f1100625623c29e4?d\u003drobohash","remarks":"Forked from boboyang\u0027s version (2020-08-06)"},{"key":319598985797937,"updateDate":"2022-10-03","version":1664759150000,"author":"lijinguang","authorKey":"user:568511","authorUserId":568511,"type":"user","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/568511?v\u003d1665380459","remarks":"Forked from System Crawler\u0027s version (2022-09-30)"},{"key":319591906878578,"updateDate":"2022-10-01","version":1664605262000,"author":"federacion_opi","authorKey":"user:684100","authorUserId":684100,"type":"user","lang":"es","langDisplay":"Español","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/684100?v\u003d1664412144","remarks":"es_pe"},{"key":321622110394630,"updateDate":"2022-02-21","version":1645415675000,"author":"eryz","authorKey":"user:553235","authorUserId":553235,"type":"user","lang":"id","langDisplay":"Bahasa Indonesia","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/bcfbf69845844e9c5a3428f3861229ae?d\u003drobohash","remarks":"Forked from System Crawler\u0027s version at 2022-02-19"},{"key":331552195305897,"updateDate":"2021-12-29","version":1640768107000,"author":"pvviet","authorKey":"user:389011","authorUserId":389011,"type":"user","lang":"vi","langDisplay":"Tiếng Việt","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cdn.vjudge.net.cn/user/avatar/389011?v\u003d1700289203","remarks":"Forked from System Crawler\u0027s version at 2021-12-25"},{"key":337716784668193,"updateDate":"2021-08-26","version":1629922828000,"author":"mohpty","authorKey":"user:507962","authorUserId":507962,"type":"user","lang":"en","langDisplay":"English","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/b45dbd827f996c1c8ed7d6bd0847ef9d?d\u003didenticon","remarks":"Initialization."},{"key":337785585534052,"updateDate":"2021-08-19","version":1629382715000,"author":"Sorowar_Mahabub","authorKey":"user:435167","authorUserId":435167,"type":"user","lang":"bn","langDisplay":"বাংলা","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/8e8672644f5e910f337a23b77930447f?d\u003didenticon","remarks":"Initialization."},{"key":339535880994120,"updateDate":"2020-09-14","version":1600061850000,"author":"Kevin7Zz","authorKey":"user:318512","authorUserId":318512,"type":"user","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/159f840e6b600b366d48862d221a432b?d\u003didenticon","remarks":"Chinese OJ"},{"key":345079295732955,"updateDate":"2020-08-06","version":1596712547000,"author":"boboyang","authorKey":"user:194835","authorUserId":194835,"type":"user","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/f7ffcd109c738178eb145eed4a9a45d4?d\u003dretro","remarks":"Chinese OJ"},{"key":339991103791691,"updateDate":"2020-07-06","version":1594019135000,"author":"megaslonik","authorKey":"user:226094","authorUserId":226094,"type":"user","lang":"ru","langDisplay":"русский язык","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/5282f2f1e298cf8df9d7ee0e6dd4f661?d\u003didenticon","remarks":"Initialization."},{"key":340601896539691,"updateDate":"2020-07-05","version":1593954786000,"author":"Nur47","authorKey":"user:419746","authorUserId":419746,"type":"user","lang":"id","langDisplay":"Bahasa Indonesia","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/fdd20f5ba34b5e3ee4b9e1278c2fdbe6?d\u003dretro","remarks":"Initialization."},{"key":351429299911267,"updateDate":"2019-09-09","version":1568025945000,"author":"Loron","authorKey":"user:303796","authorUserId":303796,"type":"user","lang":"ru","langDisplay":"русский язык","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/e9f037dc21627044cda9a5a84b088ff4?d\u003dwavatar","remarks":"Initialization."},{"key":349546623548879,"updateDate":"2019-04-06","version":1554558298000,"author":"joylintp","authorKey":"user:243968","authorUserId":243968,"type":"user","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/138ba00244dae532dcb0e78a82c95d9f?d\u003dwavatar","remarks":"3rd 910 Cup Water Problem Contest"},{"key":284032300068501,"updateDate":"2019-03-06","version":1551857728000,"author":"123456782","authorKey":"user:278088","authorUserId":278088,"type":"user","lang":"en","langDisplay":"English","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/fb27ac94a061e631603ea8009536b0fd?d\u003dretro","remarks":"Initialization."},{"key":284582095894787,"updateDate":"2019-01-12","version":1547292909000,"author":"zhugezy","authorKey":"user:188020","authorUserId":188020,"type":"user","lang":"en","langDisplay":"English","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/20874bb4efad6c357ccb25817512fa7f?d\u003dmonsterid","remarks":"Initialization."},{"key":285267230992127,"updateDate":"2018-11-08","version":1541660541000,"author":"541707010134","authorKey":"user:173391","authorUserId":173391,"type":"user","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/529b8907c46ac656c34fa3d961d6fad1?d\u003dmonsterid","remarks":"Initialization."},{"key":285002974575686,"updateDate":"2018-10-21","version":1540053709000,"author":"1686231736","authorKey":"user:166007","authorUserId":166007,"type":"user","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/c2f8196eedb0e6ab449f8dbd7c5f1715?d\u003dretro","remarks":"Initialization."},{"key":289239943331278,"updateDate":"2017-12-15","version":1513341092000,"author":"zegehaoshuai","authorKey":"user:138362","authorUserId":138362,"type":"user","lang":"en","langDisplay":"English","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/afabcfece85b2c0eb461ec26a5a9f2e6?d\u003dmonsterid","remarks":"Initialization."},{"key":293184841643171,"updateDate":"2017-05-23","version":1495533948000,"author":"ChineseOJ","authorKey":"user:147177","authorUserId":147177,"type":"user","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/b872886754acdfcee54b3b2e87859332?d\u003dmonsterid","remarks":"Chinese OJ"},{"key":292119348860370,"updateDate":"2016-11-11","version":1478854589000,"author":"tchr","authorKey":"user:112913","authorUserId":112913,"type":"user","lang":"ru","langDisplay":"русский язык","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/e4e7bfd785ba4640f0643f9ea19469be?d\u003dmonsterid","remarks":"                                                                        \r\n                    \r\n                    \r\n                    \r\n                    "},{"key":302876960442064,"updateDate":"2015-06-22","version":1434951462000,"author":"prayerhgq","authorKey":"user:62794","authorUserId":62794,"type":"user","lang":"zh","langDisplay":"中文","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/022fd8bbfe86665221e17dc24a656960?d\u003dretro","remarks":""},{"key":299212421223992,"updateDate":"2014-12-18","version":1418897305000,"author":"1140199185","authorKey":"user:56164","authorUserId":56164,"type":"user","lang":"en","langDisplay":"English","official":false,"mainOfficial":false,"publicVisible":true,"avatarUrl":"https://cn.cravatar.com/avatar/7969fd3ba068672afd955a49fa195c87?d\u003dmonsterid","remarks":"#incude\u003cstdio.h\u003e\r\nvoid main()\r\n{int m,n,a,i,j,z;\r\nscanf(\" %d %d %d\",\u0026m,\u0026n,\u0026a);\r\nif(m%a\u003d\u003d0)\r\ni\u003dm/a;\r\nelse i\u003dm/a+1;\r\nif(n%a\u003d\u003d0)\r\nj\u003dn/a;\r\nelse j\u003dn/a+1;\r\nz\u003di+j;\r\nprintf(\"%d\",z);\r\n}"}],"properties":[{"title":"time_limit","content":"1000 ms","spoiler":false},{"title":"mem_limit","content":"262144 kB","spoiler":false},{"title":"input_file","content":"\u003cspan style\u003d\u0027color:var(--color-danger)\u0027\u003e stdin\u003c/span\u003e","spoiler":false},{"title":"output_file","content":"\u003cspan style\u003d\u0027color:var(--color-danger)\u0027\u003e stdout\u003c/span\u003e","spoiler":false},{"title":"source","content":"\u003ca href\u003d\"https://codeforces.com/contest/1\"\u003eCodeforces Beta Round 1\u003c/a\u003e","spoiler":true},{"title":"tags","content":"\n    math\n\n\n    \n","spoiler":true},{"title":"difficulty","content":"1000","spoiler":true},{"title":"editorial","content":"\u003ca href\u003d\"https://codeforces.com/blog/entry/85\" title\u003d\"85\" target\u003d\"_blank\"\u003eTutorial \u003cspan class\u003d\"resource-locale\"\u003e(en)\u003c/span\u003e\u003c/a\u003e","spoiler":true}],"submitMethods":[false,true,true],"status":0,"statistics":[["users","\u003cspan title\u003d\u0027Local\u0027\u003e32901 / 37619\u003c/span\u003e"],["","\u003cspan title\u003d\u0027Remote\u0027\u003e339969 / ?\u003c/span\u003e"],["submissions","\u003cspan title\u003d\u0027Local\u0027\u003e14475 / 48242\u003c/span\u003e"]],"username":"testbot","mySols":[]}</textarea>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="body-footer">
+    <div style="margin-bottom: 8px">
+        <a href="/cdn-cgi/l/email-protection#b0d9c39ec5def0c1c19ed3dfdd" target="_blank">
+            <img src="/static/bundle/a7b7e5c7e94c918596f2.svg"/>
+        </a>
+        <img src="/static/bundle/fdbb90aaddd32a5ab4ad.png" class="qq" data-bs-toggle="popover" data-bs-placement="top"/>
+        <a href="https://weibo.com/u/5340553087" target="_blank">
+            <img src="/static/bundle/aae271671b3d18e15b40.svg"/>
+        </a>
+        <a href="https://space.bilibili.com/3056509/lists/3909505" target="_blank">
+            <img src="/static/bundle/ad1d62977bf56d0e0010.png"/>
+        </a>
+        <a href="https://t.me/joinchat/Erw7nRGwXN3iSCoKguVW3w" target="_blank">
+            <img src="/static/bundle/7182da66feaf3e99632a.svg"/>
+        </a>
+        <a href="https://www.facebook.com/virtualjudge/" target="_blank">
+            <img src="/static/bundle/c2687d1cf1f3e06984eb.svg"/>
+        </a>
+    </div>
+    <div id="footer-info">
+        All Copyright Reserved © 2010-2026<br/>
+        <span data-i18n="bottom.server_time"></span>: <span class="currentTimeTZ"></span>
+    </div>
+</div>
+
+
+<input name="systemVersion" type="hidden" value="1795921403026"/>
+<input name="gaId" type="hidden" value="G-374JLX1715"/>
+
+    <input id="visitor_username" name="username" type="hidden" value="testbot"/>
+    <input id="visitor_userId" name="userId" type="hidden" value="100001"/>
+    <input id="visitor_sup" name="sup" type="hidden" value="0"/>
+    <input id="newMessage" name="newMessage" type="hidden" value="false"/>
+
+
+
+
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script type="text/javascript">basePath = "";</script>
+
+
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a62430fb3ddab54a',t:'MTc5NTk4MjM1MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62430fb3ddab54a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

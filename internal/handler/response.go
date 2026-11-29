@@ -1,0 +1,60 @@
+// Package handler is the HTTP layer: it decodes requests, calls services and
+// encodes JSON. It holds no business rules.
+package handler
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"log/slog"
+	"net/http"
+
+	"github.com/nahidhasan98/ajudge/internal/domain"
+)
+
+type errorBody struct {
+	Error errorDetail `json:"error"`
+}
+
+type errorDetail struct {
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
+func writeJSON(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+// writeError maps domain errors to HTTP status codes. Unknown errors are
+// logged and hidden behind a generic message.
+func writeError(w http.ResponseWriter, r *http.Request, log *slog.Logger, err error) {
+	status, code, msg := classify(err)
+	if status >= 500 {
+		log.ErrorContext(r.Context(), "request failed", "method", r.Method, "path", r.URL.Path, "status", status, "err", err)
+	}
+	writeJSON(w, status, errorBody{Error: errorDetail{Code: code, Message: msg}})
+}
+
+func classify(err error) (status int, code, msg string) {
+	var rejected *domain.SubmitRejectedError
+	switch {
+	case errors.As(err, &rejected):
+		return http.StatusUnprocessableEntity, "submit_rejected", rejected.Reason
+	case errors.Is(err, domain.ErrInvalidInput):
+		return http.StatusBadRequest, "invalid_input", err.Error()
+	case errors.Is(err, domain.ErrNotFound):
+		return http.StatusNotFound, "not_found", "Not found."
+	case errors.Is(err, domain.ErrUnsupportedJudge):
+		return http.StatusNotFound, "unsupported_judge", "This judge is not supported."
+	case errors.Is(err, domain.ErrSubmitNotAllowed):
+		return http.StatusUnprocessableEntity, "submit_not_allowed", "This judge does not accept submissions through AJudge."
+	case errors.Is(err, domain.ErrJudgeAuth):
+		return http.StatusBadGateway, "judge_auth", "AJudge could not sign in to the judge. Please try again later."
+	case errors.Is(err, domain.ErrJudgeUnavailable), errors.Is(err, context.DeadlineExceeded):
+		return http.StatusServiceUnavailable, "judge_unavailable", "The judge is not responding right now. Please try again later."
+	default:
+		return http.StatusInternalServerError, "internal", "Something went wrong."
+	}
+}

@@ -19,3 +19,8 @@ bin/ajudge
 
 # vs code related
 .vscode
+# local environment
+.env
+
+# Claude Design export (large, keep local)
+/docs/design/AJudge.html
