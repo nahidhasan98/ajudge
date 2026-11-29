@@ -1,0 +1,21 @@
+version: "2"
+sql:
+  - engine: postgresql
+    schema: migrations
+    queries: internal/repository/postgres/queries
+    gen:
+      go:
+        package: sqlcdb
+        out: internal/repository/postgres/sqlcdb
+        sql_package: pgx/v5
+        emit_empty_slices: true
+        overrides:
+          - db_type: citext
+            go_type: string
+          - db_type: timestamptz
+            go_type: time.Time
+          - db_type: timestamptz
+            nullable: true
+            go_type:
+              type: time.Time
+              pointer: true

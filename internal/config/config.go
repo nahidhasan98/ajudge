@@ -12,11 +12,15 @@ import (
 // Config holds every setting the application needs. Values come from the
 // environment (a .env file is loaded first in development).
 type Config struct {
-	HTTP    HTTP
-	Log     Log
-	VJudge  Account `envPrefix:"VJUDGE_"`
-	Toph    Account `envPrefix:"TOPH_"`
-	Scraper Scraper
+	HTTP     HTTP
+	Log      Log
+	Database Database
+	App      App
+	Session  Session
+	SMTP     SMTP
+	VJudge   Account `envPrefix:"VJUDGE_"`
+	Toph     Account `envPrefix:"TOPH_"`
+	Scraper  Scraper
 }
 
 // HTTP configures the API server.
@@ -31,6 +35,32 @@ type HTTP struct {
 type Log struct {
 	Level  slog.Level `env:"LOG_LEVEL" envDefault:"info"`
 	Format string     `env:"LOG_FORMAT" envDefault:"text"` // text | json
+}
+
+// Database configures PostgreSQL.
+type Database struct {
+	URL            string `env:"DATABASE_URL,required"`
+	MigrateOnStart bool   `env:"MIGRATE_ON_START" envDefault:"true"`
+}
+
+// App holds settings about the public site.
+type App struct {
+	// BaseURL is where the frontend is served; used in emailed links.
+	BaseURL string `env:"APP_BASE_URL" envDefault:"http://localhost:5173"`
+}
+
+// Session configures the login cookie.
+type Session struct {
+	Lifetime     time.Duration `env:"SESSION_LIFETIME" envDefault:"720h"`
+	CookieSecure bool          `env:"COOKIE_SECURE" envDefault:"true"` // set false only for http://localhost
+}
+
+// SMTP configures outgoing email. With no Addr, emails are only logged.
+type SMTP struct {
+	Addr     string `env:"SMTP_ADDR"` // host:port, e.g. smtp.gmail.com:587
+	Username string `env:"SMTP_USERNAME"`
+	Password string `env:"SMTP_PASSWORD"`
+	From     string `env:"SMTP_FROM" envDefault:"AJudge <no-reply@ajudge.net>"`
 }
 
 // Account is a bot account on a remote judge.

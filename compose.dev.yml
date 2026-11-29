@@ -1,0 +1,23 @@
+# Local development services for the v2 backend.
+#   docker compose -f compose.dev.yml up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ajudge-postgres
+    environment:
+      POSTGRES_USER: ajudge
+      POSTGRES_PASSWORD: ajudge
+      POSTGRES_DB: ajudge
+    ports:
+      - "5433:5432"
+    volumes:
+      - ajudge-pgdata:/var/lib/postgresql/data
+      - ./scripts/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ajudge -d ajudge"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  ajudge-pgdata:

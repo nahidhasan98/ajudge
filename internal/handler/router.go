@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/alexedwards/scs/v2"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 )
@@ -13,11 +14,19 @@ import (
 // requests, so this is above the scraper's per-request timeout.
 const requestTimeout = 45 * time.Second
 
+// Deps are the handlers the router mounts.
+type Deps struct {
+	Log      *slog.Logger
+	Sessions *scs.SessionManager
+	Problems *ProblemHandler
+	Auth     *AuthHandler
+}
+
 // NewRouter builds the HTTP routes.
-func NewRouter(log *slog.Logger, problems *ProblemHandler) http.Handler {
+func NewRouter(d Deps) http.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
-	r.Use(requestLogger(log))
+	r.Use(requestLogger(d.Log))
 	r.Use(middleware.Recoverer)
 
 	r.Get("/healthz", func(w http.ResponseWriter, _ *http.Request) {
@@ -26,11 +35,17 @@ func NewRouter(log *slog.Logger, problems *ProblemHandler) http.Handler {
 
 	r.Route("/api/v1", func(api chi.Router) {
 		api.Use(middleware.Timeout(requestTimeout))
-		problems.Routes(api)
+		api.Use(requireJSONWrites)
+		api.Use(d.Sessions.LoadAndSave)
+		d.Problems.Routes(api)
+		d.Auth.Routes(api)
 	})
 
 	r.NotFound(func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusNotFound, errorBody{Error: errorDetail{Code: "not_found", Message: "No such endpoint."}})
+	})
+	r.MethodNotAllowed(func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusMethodNotAllowed, errorBody{Error: errorDetail{Code: "method_not_allowed", Message: "Method not allowed."}})
 	})
 	return r
 }

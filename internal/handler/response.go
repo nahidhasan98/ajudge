@@ -39,7 +39,20 @@ func writeError(w http.ResponseWriter, r *http.Request, log *slog.Logger, err er
 
 func classify(err error) (status int, code, msg string) {
 	var rejected *domain.SubmitRejectedError
+	var conflict *domain.ConflictError
 	switch {
+	case errors.As(err, &conflict):
+		return http.StatusConflict, "conflict", "This " + conflict.Field + " is already taken."
+	case errors.Is(err, domain.ErrInvalidCredentials):
+		return http.StatusUnauthorized, "invalid_credentials", "Wrong username or password."
+	case errors.Is(err, domain.ErrUnauthenticated):
+		return http.StatusUnauthorized, "unauthenticated", "Please sign in."
+	case errors.Is(err, domain.ErrForbidden):
+		return http.StatusForbidden, "forbidden", "You are not allowed to do this."
+	case errors.Is(err, domain.ErrTokenInvalid):
+		return http.StatusBadRequest, "token_invalid", "This link is invalid or has expired."
+	case errors.Is(err, domain.ErrRateLimited):
+		return http.StatusTooManyRequests, "rate_limited", "Too many attempts. Please wait a minute and try again."
 	case errors.As(err, &rejected):
 		return http.StatusUnprocessableEntity, "submit_rejected", rejected.Reason
 	case errors.Is(err, domain.ErrInvalidInput):

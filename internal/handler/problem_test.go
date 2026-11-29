@@ -4,8 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
-	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -38,9 +36,8 @@ func (f *fakeProblems) Languages(context.Context, domain.ProblemRef) ([]domain.L
 
 func serve(t *testing.T, svc ProblemService, path string) (*httptest.ResponseRecorder, map[string]any) {
 	t.Helper()
-	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	rec := httptest.NewRecorder()
-	NewRouter(log, NewProblemHandler(svc, log)).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+	newTestRouter(svc, &fakeAuth{}).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
 	var body map[string]any
 	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
 		t.Fatalf("%s: response is not JSON: %q", path, rec.Body.String())
