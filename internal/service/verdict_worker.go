@@ -132,7 +132,7 @@ func (w *VerdictWorker) save(ctx context.Context, log *slog.Logger, id int64, v 
 		return
 	}
 	sub.Source = ""
-	w.events.Publish(sub, UserTopic(sub.UserID))
+	w.events.Publish(sub, submissionTopics(sub)...)
 	if v.Status.Final() {
 		log.Info("verdict", "status", v.Status, "text", v.Text)
 	}

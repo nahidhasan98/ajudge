@@ -21,6 +21,7 @@ type Deps struct {
 	Problems    *ProblemHandler
 	Auth        *AuthHandler
 	Submissions *SubmissionHandler
+	Contests    *ContestHandler
 }
 
 // NewRouter builds the HTTP routes.
@@ -39,6 +40,7 @@ func NewRouter(d Deps) http.Handler {
 
 		// Long-lived event streams: no timeout, no response buffering.
 		api.Group(d.Submissions.StreamRoute)
+		api.Group(d.Contests.StreamRoute)
 
 		api.Group(func(api chi.Router) {
 			api.Use(middleware.Timeout(requestTimeout))
@@ -46,6 +48,7 @@ func NewRouter(d Deps) http.Handler {
 			d.Problems.Routes(api)
 			d.Auth.Routes(api)
 			d.Submissions.Routes(api)
+			d.Contests.Routes(api)
 		})
 	})
 

@@ -8,6 +8,26 @@ import (
 	"time"
 )
 
+type Contest struct {
+	ID          int64
+	OwnerID     int64
+	Title       string
+	Description string
+	StartsAt    time.Time
+	EndsAt      time.Time
+	FreezeAt    *time.Time
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+}
+
+type ContestProblem struct {
+	ContestID int64
+	Label     string
+	Oj        string
+	ProblemID string
+	Title     string
+}
+
 type Problem struct {
 	Oj        string
 	ProblemID string
@@ -43,6 +63,9 @@ type Submission struct {
 	NextCheckAt   *time.Time
 	CreatedAt     time.Time
 	UpdatedAt     time.Time
+	ContestID     *int64
+	ContestLabel  *string
+	HiddenUntil   *time.Time
 }
 
 type User struct {

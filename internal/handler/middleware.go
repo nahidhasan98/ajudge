@@ -95,11 +95,11 @@ func currentUserID(ctx context.Context) int64 {
 // requireJSONWrites rejects state-changing requests that are not JSON.
 // Browsers cannot send a cross-site application/json request without a CORS
 // preflight (which we never allow), so together with SameSite cookies this
-// blocks CSRF.
+// blocks CSRF. DELETE has no body and always needs a preflight cross-site.
 func requireJSONWrites(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
-		case http.MethodGet, http.MethodHead, http.MethodOptions:
+		case http.MethodGet, http.MethodHead, http.MethodOptions, http.MethodDelete:
 		default:
 			mt, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
 			if mt != "application/json" {

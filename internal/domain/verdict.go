@@ -22,10 +22,16 @@ const (
 	StatusPresentationError VerdictStatus = "PE"
 	StatusJudgeError        VerdictStatus = "JE" // submit failed / system error on the judge
 	StatusOther             VerdictStatus = "OTHER"
+
+	// StatusFrozen is never stored: it replaces a verdict the contest
+	// freeze hides from the viewer.
+	StatusFrozen VerdictStatus = "FROZEN"
 )
 
 // Final reports whether the judge has finished with the submission.
-func (s VerdictStatus) Final() bool { return s != StatusQueued && s != StatusRunning }
+func (s VerdictStatus) Final() bool {
+	return s != StatusQueued && s != StatusRunning && s != StatusFrozen
+}
 
 // Progress is "test Done of Total" while running, when the judge reports it.
 type Progress struct {

@@ -18,6 +18,7 @@ var (
 	ErrForbidden          = errors.New("not allowed")
 	ErrTokenInvalid       = errors.New("link is invalid or has expired")
 	ErrRateLimited        = errors.New("too many requests")
+	ErrContestClosed      = errors.New("contest is not running")
 )
 
 // ConflictError says which unique field clashed (e.g. "username").

@@ -18,7 +18,7 @@ import (
 type SubmissionService interface {
 	Submit(ctx context.Context, userID int64, in domain.SubmitInput) (domain.Submission, error)
 	Get(ctx context.Context, viewerID, id int64) (domain.Submission, error)
-	List(ctx context.Context, f domain.SubmissionFilter) ([]domain.Submission, error)
+	List(ctx context.Context, viewerID int64, f domain.SubmissionFilter, revealHidden bool) ([]domain.Submission, error)
 }
 
 // SubmissionStream lets a handler follow live submission updates.
@@ -78,6 +78,8 @@ type submissionDTO struct {
 	LanguageName string     `json:"languageName"`
 	Verdict      verdictDTO `json:"verdict"`
 	CreatedAt    time.Time  `json:"createdAt"`
+	ContestID    int64      `json:"contestId,omitempty"`
+	ContestLabel string     `json:"contestLabel,omitempty"`
 	Source       string     `json:"source,omitempty"`
 }
 
@@ -91,7 +93,8 @@ func toSubmissionDTO(s domain.Submission) submissionDTO {
 	}
 	return submissionDTO{
 		ID: s.ID, Username: s.Username, OJ: s.Problem.OJ, ProblemID: s.Problem.ID, ProblemTitle: s.ProblemTitle,
-		LanguageID: s.LanguageID, LanguageName: s.LanguageName, Verdict: v, CreatedAt: s.CreatedAt, Source: s.Source,
+		LanguageID: s.LanguageID, LanguageName: s.LanguageName, Verdict: v, CreatedAt: s.CreatedAt,
+		ContestID: s.ContestID, ContestLabel: s.ContestLabel, Source: s.Source,
 	}
 }
 
@@ -138,37 +141,41 @@ type submissionPage struct {
 
 // list supports ?mine=true, ?user=, ?oj=, ?problemId=, ?status=, ?before=, ?limit=.
 func (h *SubmissionHandler) list(w http.ResponseWriter, r *http.Request) {
-	q := r.URL.Query()
-	f := domain.SubmissionFilter{
-		Username: q.Get("user"),
-		Problem:  domain.ProblemRef{OJ: q.Get("oj"), ID: q.Get("problemId")},
-		Status:   domain.VerdictStatus(q.Get("status")),
+	viewer, _ := h.sessions.UserID(r.Context())
+	f, err := submissionFilter(r, viewer)
+	if err != nil {
+		writeError(w, r, h.log, err)
+		return
 	}
+	f.Problem = domain.ProblemRef{OJ: r.URL.Query().Get("oj"), ID: r.URL.Query().Get("problemId")}
+	subs, err := h.svc.List(r.Context(), viewer, f, false)
+	if err != nil {
+		writeError(w, r, h.log, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, newSubmissionPage(subs, f))
+}
+
+// submissionFilter reads the query parameters every submission list shares.
+func submissionFilter(r *http.Request, viewer int64) (domain.SubmissionFilter, error) {
+	q := r.URL.Query()
+	f := domain.SubmissionFilter{Username: q.Get("user"), Status: domain.VerdictStatus(q.Get("status"))}
 	if q.Get("mine") == "true" {
-		id, ok := h.sessions.UserID(r.Context())
-		if !ok {
-			writeError(w, r, h.log, domain.ErrUnauthenticated)
-			return
+		if viewer == 0 {
+			return f, domain.ErrUnauthenticated
 		}
-		f.UserID = id
+		f.UserID = viewer
 	}
 	var err error
 	if f.BeforeID, err = optionalInt(q.Get("before")); err != nil {
-		writeError(w, r, h.log, err)
-		return
+		return f, err
 	}
 	limit, err := optionalInt(q.Get("limit"))
-	if err != nil {
-		writeError(w, r, h.log, err)
-		return
-	}
 	f.Limit = int(limit)
+	return f, err
+}
 
-	subs, err := h.svc.List(r.Context(), f)
-	if err != nil {
-		writeError(w, r, h.log, err)
-		return
-	}
+func newSubmissionPage(subs []domain.Submission, f domain.SubmissionFilter) submissionPage {
 	page := submissionPage{Items: make([]submissionDTO, 0, len(subs))}
 	for _, s := range subs {
 		page.Items = append(page.Items, toSubmissionDTO(s))
@@ -177,7 +184,7 @@ func (h *SubmissionHandler) list(w http.ResponseWriter, r *http.Request) {
 		last := subs[n-1].ID
 		page.NextBefore = &last
 	}
-	writeJSON(w, http.StatusOK, page)
+	return page
 }
 
 func optionalInt(s string) (int64, error) {
@@ -194,11 +201,17 @@ func optionalInt(s string) (int64, error) {
 // streamEvents sends the signed-in user's submission updates as
 // Server-Sent Events ("event: submission").
 func (h *SubmissionHandler) streamEvents(w http.ResponseWriter, r *http.Request) {
-	rc := http.NewResponseController(w)
-	_ = rc.SetWriteDeadline(time.Time{}) // a stream outlives the server's write timeout
-
 	events, unsubscribe := h.stream.Subscribe(service.UserTopic(currentUserID(r.Context())))
 	defer unsubscribe()
+	serveEvents(w, r, h.done, events, func(s domain.Submission) (domain.Submission, bool) { return s, true })
+}
+
+// serveEvents writes events as SSE until the client leaves or the server
+// shuts down. view may rewrite an event for this viewer or drop it.
+func serveEvents(w http.ResponseWriter, r *http.Request, done <-chan struct{}, events <-chan domain.Submission,
+	view func(domain.Submission) (domain.Submission, bool)) {
+	rc := http.NewResponseController(w)
+	_ = rc.SetWriteDeadline(time.Time{}) // a stream outlives the server's write timeout
 
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
@@ -215,12 +228,17 @@ func (h *SubmissionHandler) streamEvents(w http.ResponseWriter, r *http.Request)
 		select {
 		case <-r.Context().Done():
 			return
-		case <-h.done:
+		case <-done:
 			return
 		case s, ok := <-events:
 			if !ok {
 				return
 			}
+			s, ok = view(s)
+			if !ok {
+				continue
+			}
+			s.Source = ""
 			data, _ := json.Marshal(toSubmissionDTO(s))
 			fmt.Fprintf(w, "event: submission\ndata: %s\n\n", data)
 		case <-ping.C:

@@ -23,6 +23,23 @@ type Submission struct {
 	RemoteID     string // run id on the remote judge
 	Verdict      Verdict
 	CreatedAt    time.Time
+
+	// Contest fields are zero for practice submissions.
+	ContestID    int64
+	ContestLabel string
+	HiddenUntil  *time.Time // made during a freeze: the verdict is hidden until then
+}
+
+// VerdictHidden reports whether the freeze hides the verdict from viewer.
+// Contest owners are handled by the caller.
+func (s Submission) VerdictHidden(viewerID int64, now time.Time) bool {
+	return s.HiddenUntil != nil && now.Before(*s.HiddenUntil) && viewerID != s.UserID
+}
+
+// WithoutVerdict returns s with the verdict replaced by FROZEN.
+func (s Submission) WithoutVerdict() Submission {
+	s.Verdict = Verdict{Status: StatusFrozen, Text: "Frozen"}
+	return s
 }
 
 // SubmitInput is what a user sends to submit a solution.
@@ -30,6 +47,14 @@ type SubmitInput struct {
 	Problem    ProblemRef
 	LanguageID string
 	Source     string
+	Contest    *ContestEntry // set by ContestService, never from request bodies
+}
+
+// ContestEntry ties a submission to a contest problem.
+type ContestEntry struct {
+	ContestID   int64
+	Label       string
+	HiddenUntil *time.Time
 }
 
 // Validate checks the input before anything reaches a judge.
@@ -55,7 +80,9 @@ type SubmissionFilter struct {
 	Username string
 	Problem  ProblemRef // OJ and/or ID may be set
 	Status   VerdictStatus
-	BeforeID int64 // keyset pagination: only ids below this
+	Contest  int64  // contest id
+	Label    string // contest problem label
+	BeforeID int64  // keyset pagination: only ids below this
 	Limit    int
 }
 

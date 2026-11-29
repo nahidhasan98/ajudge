@@ -28,6 +28,7 @@ func newTestRouter(ps ProblemService, as AuthService) http.Handler {
 		Problems:    NewProblemHandler(ps, log),
 		Auth:        NewAuthHandler(as, sessions, log),
 		Submissions: NewSubmissionHandler(testSubs, testHub, sessions, make(chan struct{}), log),
+		Contests:    NewContestHandler(testContests, testHub, sessions, make(chan struct{}), log),
 	})
 }
 

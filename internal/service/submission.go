@@ -46,6 +46,17 @@ type SubmissionEvents interface {
 // UserTopic is the live-update topic for one user's submissions.
 func UserTopic(userID int64) string { return "user:" + strconv.FormatInt(userID, 10) }
 
+// ContestTopic is the live-update topic for a contest's submissions.
+// Subscribers must apply the freeze themselves (see Submission.VerdictHidden).
+func ContestTopic(contestID int64) string { return "contest:" + strconv.FormatInt(contestID, 10) }
+
+func submissionTopics(s domain.Submission) []string {
+	if s.ContestID != 0 {
+		return []string{UserTopic(s.UserID), ContestTopic(s.ContestID)}
+	}
+	return []string{UserTopic(s.UserID)}
+}
+
 // SubmissionService sends solutions to judges and lists them.
 type SubmissionService struct {
 	repo     SubmissionRepository
@@ -56,6 +67,7 @@ type SubmissionService struct {
 	log      *slog.Logger
 	kick     func() // wakes the verdict worker; may be nil
 	limiter  *userLimiter
+	now      func() time.Time
 }
 
 func NewSubmissionService(repo SubmissionRepository, users UserLookup, problems ProblemReader, judges *judge.Registry,
@@ -64,6 +76,7 @@ func NewSubmissionService(repo SubmissionRepository, users UserLookup, problems 
 		repo: repo, users: users, problems: problems, judges: judges, events: events, kick: kick, log: log,
 		// a burst of 3, then one submission every 5 seconds per user
 		limiter: newUserLimiter(rate.Every(5*time.Second), 3),
+		now:     time.Now,
 	}
 }
 
@@ -116,12 +129,16 @@ func (s *SubmissionService) Submit(ctx context.Context, userID int64, in domain.
 	}
 
 	// The judge has the solution now; store it even if the client went away.
-	sub, err := s.repo.Create(context.WithoutCancel(ctx), domain.Submission{
+	rec := domain.Submission{
 		UserID: userID, Problem: in.Problem, ProblemTitle: p.Title,
 		LanguageID: in.LanguageID, LanguageName: langName, Source: in.Source,
 		Judge: j.Name(), RemoteID: runID,
 		Verdict: domain.Verdict{Status: domain.StatusQueued, Text: "Queued"},
-	}, time.Now().Add(firstCheckDelay))
+	}
+	if c := in.Contest; c != nil {
+		rec.ContestID, rec.ContestLabel, rec.HiddenUntil = c.ContestID, c.Label, c.HiddenUntil
+	}
+	sub, err := s.repo.Create(context.WithoutCancel(ctx), rec, s.now().Add(firstCheckDelay))
 	if err != nil {
 		s.log.ErrorContext(ctx, "submission accepted by judge but not stored", "judge", j.Name(), "run_id", runID, "err", err)
 		return domain.Submission{}, err
@@ -133,7 +150,7 @@ func (s *SubmissionService) Submit(ctx context.Context, userID int64, in domain.
 	}
 	public := sub
 	public.Source = ""
-	s.events.Publish(public, UserTopic(userID))
+	s.events.Publish(public, submissionTopics(public)...)
 	return sub, nil
 }
 
@@ -146,13 +163,30 @@ func (s *SubmissionService) Get(ctx context.Context, viewerID, id int64) (domain
 	if sub.UserID != viewerID {
 		sub.Source = ""
 	}
+	if sub.VerdictHidden(viewerID, s.now()) {
+		sub = sub.WithoutVerdict()
+	}
 	return sub, nil
 }
 
-// List returns a page of submissions (never with source code).
-func (s *SubmissionService) List(ctx context.Context, f domain.SubmissionFilter) ([]domain.Submission, error) {
+// List returns a page of submissions (never with source code). Verdicts
+// hidden by a contest freeze are replaced unless the viewer wrote them or
+// revealHidden is set (for the contest owner).
+func (s *SubmissionService) List(ctx context.Context, viewerID int64, f domain.SubmissionFilter, revealHidden bool) ([]domain.Submission, error) {
 	f.Limit = f.PageSize()
-	return s.repo.List(ctx, f)
+	subs, err := s.repo.List(ctx, f)
+	if err != nil {
+		return nil, err
+	}
+	if !revealHidden {
+		now := s.now()
+		for i := range subs {
+			if subs[i].VerdictHidden(viewerID, now) {
+				subs[i] = subs[i].WithoutVerdict()
+			}
+		}
+	}
+	return subs, nil
 }
 
 // userLimiter is a token bucket per user id.

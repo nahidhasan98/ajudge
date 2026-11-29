@@ -67,8 +67,9 @@ func (q *Queries) ClaimDueSubmissions(ctx context.Context, arg ClaimDueSubmissio
 
 const createSubmission = `-- name: CreateSubmission :one
 INSERT INTO submissions (user_id, oj, problem_id, problem_title, language_id, language_name,
-                         source, judge, remote_run_id, status, verdict_text, next_check_at)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+                         source, judge, remote_run_id, status, verdict_text, next_check_at,
+                         contest_id, contest_label, hidden_until)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
 RETURNING id
 `
 
@@ -85,6 +86,9 @@ type CreateSubmissionParams struct {
 	Status       string
 	VerdictText  string
 	NextCheckAt  *time.Time
+	ContestID    *int64
+	ContestLabel *string
+	HiddenUntil  *time.Time
 }
 
 func (q *Queries) CreateSubmission(ctx context.Context, arg CreateSubmissionParams) (int64, error) {
@@ -101,6 +105,9 @@ func (q *Queries) CreateSubmission(ctx context.Context, arg CreateSubmissionPara
 		arg.Status,
 		arg.VerdictText,
 		arg.NextCheckAt,
+		arg.ContestID,
+		arg.ContestLabel,
+		arg.HiddenUntil,
 	)
 	var id int64
 	err := row.Scan(&id)
@@ -110,7 +117,7 @@ func (q *Queries) CreateSubmission(ctx context.Context, arg CreateSubmissionPara
 const getSubmission = `-- name: GetSubmission :one
 SELECT s.id, s.user_id, u.username, s.oj, s.problem_id, s.problem_title, s.language_id, s.language_name,
        s.source, s.judge, s.remote_run_id, s.status, s.verdict_text, s.progress_done, s.progress_total,
-       s.time_ms, s.memory_kb, s.created_at
+       s.time_ms, s.memory_kb, s.created_at, s.contest_id, s.contest_label, s.hidden_until
 FROM submissions s JOIN users u ON u.id = s.user_id
 WHERE s.id = $1
 `
@@ -134,6 +141,9 @@ type GetSubmissionRow struct {
 	TimeMs        *int32
 	MemoryKb      *int32
 	CreatedAt     time.Time
+	ContestID     *int64
+	ContestLabel  *string
+	HiddenUntil   *time.Time
 }
 
 func (q *Queries) GetSubmission(ctx context.Context, id int64) (GetSubmissionRow, error) {
@@ -158,33 +168,88 @@ func (q *Queries) GetSubmission(ctx context.Context, id int64) (GetSubmissionRow
 		&i.TimeMs,
 		&i.MemoryKb,
 		&i.CreatedAt,
+		&i.ContestID,
+		&i.ContestLabel,
+		&i.HiddenUntil,
 	)
 	return i, err
+}
+
+const listContestEntries = `-- name: ListContestEntries :many
+SELECT s.id, s.user_id, u.username, s.contest_label, s.status, s.created_at, s.hidden_until
+FROM submissions s
+JOIN users u ON u.id = s.user_id
+JOIN contests c ON c.id = s.contest_id
+WHERE s.contest_id = $1 AND s.created_at >= c.starts_at AND s.created_at < c.ends_at
+ORDER BY s.id
+`
+
+type ListContestEntriesRow struct {
+	ID           int64
+	UserID       int64
+	Username     string
+	ContestLabel *string
+	Status       string
+	CreatedAt    time.Time
+	HiddenUntil  *time.Time
+}
+
+// Every submission of a contest made while it ran, oldest first, for standings.
+func (q *Queries) ListContestEntries(ctx context.Context, contestID *int64) ([]ListContestEntriesRow, error) {
+	rows, err := q.db.Query(ctx, listContestEntries, contestID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListContestEntriesRow{}
+	for rows.Next() {
+		var i ListContestEntriesRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.UserID,
+			&i.Username,
+			&i.ContestLabel,
+			&i.Status,
+			&i.CreatedAt,
+			&i.HiddenUntil,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listSubmissions = `-- name: ListSubmissions :many
 SELECT s.id, s.user_id, u.username, s.oj, s.problem_id, s.problem_title, s.language_id, s.language_name,
        s.judge, s.remote_run_id, s.status, s.verdict_text, s.progress_done, s.progress_total,
-       s.time_ms, s.memory_kb, s.created_at
+       s.time_ms, s.memory_kb, s.created_at, s.contest_id, s.contest_label, s.hidden_until
 FROM submissions s JOIN users u ON u.id = s.user_id
 WHERE ($1::bigint IS NULL OR s.user_id = $1)
   AND ($2::text IS NULL OR u.username = $2::text::citext)
   AND ($3::text IS NULL OR s.oj = $3)
   AND ($4::text IS NULL OR s.problem_id = $4)
   AND ($5::text IS NULL OR s.status = $5)
-  AND ($6::bigint IS NULL OR s.id < $6)
+  AND ($6::bigint IS NULL OR s.contest_id = $6)
+  AND ($7::text IS NULL OR s.contest_label = $7)
+  AND ($8::bigint IS NULL OR s.id < $8)
 ORDER BY s.id DESC
-LIMIT $7
+LIMIT $9
 `
 
 type ListSubmissionsParams struct {
-	UserID    *int64
-	Username  *string
-	Oj        *string
-	ProblemID *string
-	Status    *string
-	BeforeID  *int64
-	Lim       int32
+	UserID       *int64
+	Username     *string
+	Oj           *string
+	ProblemID    *string
+	Status       *string
+	ContestID    *int64
+	ContestLabel *string
+	BeforeID     *int64
+	Lim          int32
 }
 
 type ListSubmissionsRow struct {
@@ -205,6 +270,9 @@ type ListSubmissionsRow struct {
 	TimeMs        *int32
 	MemoryKb      *int32
 	CreatedAt     time.Time
+	ContestID     *int64
+	ContestLabel  *string
+	HiddenUntil   *time.Time
 }
 
 // Newest first, without source code. Every filter is optional.
@@ -215,6 +283,8 @@ func (q *Queries) ListSubmissions(ctx context.Context, arg ListSubmissionsParams
 		arg.Oj,
 		arg.ProblemID,
 		arg.Status,
+		arg.ContestID,
+		arg.ContestLabel,
 		arg.BeforeID,
 		arg.Lim,
 	)
@@ -243,6 +313,9 @@ func (q *Queries) ListSubmissions(ctx context.Context, arg ListSubmissionsParams
 			&i.TimeMs,
 			&i.MemoryKb,
 			&i.CreatedAt,
+			&i.ContestID,
+			&i.ContestLabel,
+			&i.HiddenUntil,
 		); err != nil {
 			return nil, err
 		}

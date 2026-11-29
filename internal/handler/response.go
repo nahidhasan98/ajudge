@@ -8,6 +8,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	"github.com/nahidhasan98/ajudge/internal/domain"
 )
@@ -48,7 +49,9 @@ func classify(err error) (status int, code, msg string) {
 	case errors.Is(err, domain.ErrUnauthenticated):
 		return http.StatusUnauthorized, "unauthenticated", "Please sign in."
 	case errors.Is(err, domain.ErrForbidden):
-		return http.StatusForbidden, "forbidden", "You are not allowed to do this."
+		return http.StatusForbidden, "forbidden", detail(err, domain.ErrForbidden, "You are not allowed to do this.")
+	case errors.Is(err, domain.ErrContestClosed):
+		return http.StatusConflict, "contest_closed", "The contest is not running."
 	case errors.Is(err, domain.ErrTokenInvalid):
 		return http.StatusBadRequest, "token_invalid", "This link is invalid or has expired."
 	case errors.Is(err, domain.ErrRateLimited):
@@ -70,4 +73,14 @@ func classify(err error) (status int, code, msg string) {
 	default:
 		return http.StatusInternalServerError, "internal", "Something went wrong."
 	}
+}
+
+// detail returns the reason wrapped around base ("not allowed: <reason>")
+// as a sentence, or fallback when err is base itself.
+func detail(err, base error, fallback string) string {
+	reason, ok := strings.CutPrefix(err.Error(), base.Error()+": ")
+	if !ok || reason == "" {
+		return fallback
+	}
+	return strings.ToUpper(reason[:1]) + reason[1:] + "."
 }

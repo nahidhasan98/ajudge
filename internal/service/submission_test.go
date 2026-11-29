@@ -16,6 +16,7 @@ import (
 type memSubs struct {
 	mu   sync.Mutex
 	rows map[int64]*memSub
+	now  func() time.Time
 }
 
 type memSub struct {
@@ -24,13 +25,13 @@ type memSub struct {
 	attempts int
 }
 
-func newMemSubs() *memSubs { return &memSubs{rows: map[int64]*memSub{}} }
+func newMemSubs() *memSubs { return &memSubs{rows: map[int64]*memSub{}, now: time.Now} }
 
 func (m *memSubs) Create(_ context.Context, s domain.Submission, next time.Time) (domain.Submission, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	s.ID = int64(len(m.rows) + 1)
-	s.CreatedAt = time.Now()
+	s.CreatedAt = m.now()
 	m.rows[s.ID] = &memSub{s: s, next: &next}
 	return s, nil
 }
@@ -48,7 +49,7 @@ func (m *memSubs) List(_ context.Context, f domain.SubmissionFilter) ([]domain.S
 	defer m.mu.Unlock()
 	var out []domain.Submission
 	for _, r := range m.rows {
-		if f.UserID != 0 && r.s.UserID != f.UserID {
+		if (f.UserID != 0 && r.s.UserID != f.UserID) || (f.Contest != 0 && r.s.ContestID != f.Contest) {
 			continue
 		}
 		s := r.s
@@ -90,6 +91,20 @@ func (m *memSubs) Postpone(_ context.Context, id int64, next time.Time) error {
 	return nil
 }
 
+func (m *memSubs) ContestEntries(_ context.Context, contestID int64) ([]domain.StandingsEntry, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var out []domain.StandingsEntry
+	for _, r := range m.rows {
+		if r.s.ContestID == contestID {
+			out = append(out, domain.StandingsEntry{SubmissionID: r.s.ID, UserID: r.s.UserID, Username: r.s.Username,
+				Label: r.s.ContestLabel, Status: r.s.Verdict.Status, CreatedAt: r.s.CreatedAt, HiddenUntil: r.s.HiddenUntil})
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].SubmissionID < out[j].SubmissionID })
+	return out, nil
+}
+
 // dueNow makes every pending submission due immediately.
 func (m *memSubs) dueNow() {
 	m.mu.Lock()
@@ -117,12 +132,13 @@ func (r *recEvents) Publish(s domain.Submission, topics ...string) {
 }
 
 type submitFixture struct {
-	svc    *SubmissionService
-	worker *VerdictWorker
-	subs   *memSubs
-	judge  *fakeJudge
-	events *recEvents
-	users  *memUsers
+	svc      *SubmissionService
+	worker   *VerdictWorker
+	subs     *memSubs
+	judge    *fakeJudge
+	events   *recEvents
+	users    *memUsers
+	problems *ProblemService
 }
 
 func newSubmitFixture(t *testing.T) *submitFixture {
@@ -140,7 +156,7 @@ func newSubmitFixture(t *testing.T) *submitFixture {
 	problems := NewProblemService(reg, nil, time.Second, log)
 	worker := NewVerdictWorker(subs, reg, events, log)
 	svc := NewSubmissionService(subs, users, problems, reg, events, worker.Kick, log)
-	return &submitFixture{svc: svc, worker: worker, subs: subs, judge: fj, events: events, users: users}
+	return &submitFixture{svc: svc, worker: worker, subs: subs, judge: fj, events: events, users: users, problems: problems}
 }
 
 var hdu1000 = domain.ProblemRef{OJ: "HDU", ID: "1000"}
@@ -212,7 +228,7 @@ func TestSubmitRules(t *testing.T) {
 	if _, err := f.svc.Submit(ctx, 1, ok); !errors.Is(err, domain.ErrSubmitRejected) {
 		t.Errorf("judge rejection: %v", err)
 	}
-	if subs, _ := f.svc.List(ctx, domain.SubmissionFilter{}); len(subs) != 0 {
+	if subs, _ := f.svc.List(ctx, 1, domain.SubmissionFilter{}, false); len(subs) != 0 {
 		t.Errorf("rejected submissions must not be stored: %d", len(subs))
 	}
 }

@@ -26,6 +26,7 @@ func (r *SubmissionRepo) Create(ctx context.Context, s domain.Submission, nextCh
 		LanguageID: s.LanguageID, LanguageName: s.LanguageName, Source: s.Source,
 		Judge: s.Judge, RemoteRunID: s.RemoteID, Status: string(s.Verdict.Status), VerdictText: s.Verdict.Text,
 		NextCheckAt: &nextCheck,
+		ContestID:   nonZero(s.ContestID), ContestLabel: nonEmpty(s.ContestLabel), HiddenUntil: s.HiddenUntil,
 	})
 	if err != nil {
 		return domain.Submission{}, mapErr(err)
@@ -44,20 +45,23 @@ func (r *SubmissionRepo) ByID(ctx context.Context, id int64) (domain.Submission,
 		Problem: domain.ProblemRef{OJ: row.Oj, ID: row.ProblemID}, ProblemTitle: row.ProblemTitle,
 		LanguageID: row.LanguageID, LanguageName: row.LanguageName, Source: row.Source,
 		Judge: row.Judge, RemoteID: row.RemoteRunID, CreatedAt: row.CreatedAt,
-		Verdict: toVerdict(row.Status, row.VerdictText, row.ProgressDone, row.ProgressTotal, row.TimeMs, row.MemoryKb),
+		Verdict:   toVerdict(row.Status, row.VerdictText, row.ProgressDone, row.ProgressTotal, row.TimeMs, row.MemoryKb),
+		ContestID: deref(row.ContestID), ContestLabel: deref(row.ContestLabel), HiddenUntil: row.HiddenUntil,
 	}, nil
 }
 
 // List returns submissions without source code, newest first.
 func (r *SubmissionRepo) List(ctx context.Context, f domain.SubmissionFilter) ([]domain.Submission, error) {
 	rows, err := r.q.ListSubmissions(ctx, sqlcdb.ListSubmissionsParams{
-		UserID:    nonZero(f.UserID),
-		Username:  nonEmpty(f.Username),
-		Oj:        nonEmpty(f.Problem.OJ),
-		ProblemID: nonEmpty(f.Problem.ID),
-		Status:    nonEmpty(string(f.Status)),
-		BeforeID:  nonZero(f.BeforeID),
-		Lim:       int32(f.Limit),
+		UserID:       nonZero(f.UserID),
+		Username:     nonEmpty(f.Username),
+		Oj:           nonEmpty(f.Problem.OJ),
+		ProblemID:    nonEmpty(f.Problem.ID),
+		Status:       nonEmpty(string(f.Status)),
+		ContestID:    nonZero(f.Contest),
+		ContestLabel: nonEmpty(f.Label),
+		BeforeID:     nonZero(f.BeforeID),
+		Lim:          int32(f.Limit),
 	})
 	if err != nil {
 		return nil, mapErr(err)
@@ -69,7 +73,24 @@ func (r *SubmissionRepo) List(ctx context.Context, f domain.SubmissionFilter) ([
 			Problem: domain.ProblemRef{OJ: row.Oj, ID: row.ProblemID}, ProblemTitle: row.ProblemTitle,
 			LanguageID: row.LanguageID, LanguageName: row.LanguageName,
 			Judge: row.Judge, RemoteID: row.RemoteRunID, CreatedAt: row.CreatedAt,
-			Verdict: toVerdict(row.Status, row.VerdictText, row.ProgressDone, row.ProgressTotal, row.TimeMs, row.MemoryKb),
+			Verdict:   toVerdict(row.Status, row.VerdictText, row.ProgressDone, row.ProgressTotal, row.TimeMs, row.MemoryKb),
+			ContestID: deref(row.ContestID), ContestLabel: deref(row.ContestLabel), HiddenUntil: row.HiddenUntil,
+		})
+	}
+	return out, nil
+}
+
+// ContestEntries returns the contest's in-time submissions, oldest first.
+func (r *SubmissionRepo) ContestEntries(ctx context.Context, contestID int64) ([]domain.StandingsEntry, error) {
+	rows, err := r.q.ListContestEntries(ctx, &contestID)
+	if err != nil {
+		return nil, mapErr(err)
+	}
+	out := make([]domain.StandingsEntry, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, domain.StandingsEntry{
+			SubmissionID: row.ID, UserID: row.UserID, Username: row.Username, Label: deref(row.ContestLabel),
+			Status: domain.VerdictStatus(row.Status), CreatedAt: row.CreatedAt, HiddenUntil: row.HiddenUntil,
 		})
 	}
 	return out, nil
@@ -129,6 +150,14 @@ func toInt32(p *int) *int32 {
 	}
 	v := int32(*p)
 	return &v
+}
+
+func deref[T any](p *T) T {
+	var zero T
+	if p == nil {
+		return zero
+	}
+	return *p
 }
 
 func nonZero(v int64) *int64 {

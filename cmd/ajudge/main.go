@@ -118,6 +118,7 @@ func run() error {
 		worker.Run(workerCtx)
 	}()
 	submissions := service.NewSubmissionService(subRepo, users, problems, registry, hub, worker.Kick, log)
+	contests := service.NewContestService(postgres.NewContestRepo(pool), subRepo, submissions, users, problems, log)
 
 	// Closed when shutdown starts so open event streams end and Shutdown can finish.
 	streamsDone := make(chan struct{})
@@ -128,6 +129,7 @@ func run() error {
 		Problems:    handler.NewProblemHandler(problems, log),
 		Auth:        handler.NewAuthHandler(auth, appSessions, log),
 		Submissions: handler.NewSubmissionHandler(submissions, hub, appSessions, streamsDone, log),
+		Contests:    handler.NewContestHandler(contests, hub, appSessions, streamsDone, log),
 	})
 
 	srv := &http.Server{

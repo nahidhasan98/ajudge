@@ -40,7 +40,7 @@ func (f *fakeSubs) Get(_ context.Context, viewer, id int64) (domain.Submission, 
 	}
 	return s, nil
 }
-func (f *fakeSubs) List(_ context.Context, fl domain.SubmissionFilter) ([]domain.Submission, error) {
+func (f *fakeSubs) List(_ context.Context, _ int64, fl domain.SubmissionFilter, _ bool) ([]domain.Submission, error) {
 	if fl.Limit == 0 {
 		fl.Limit = 50
 	}
