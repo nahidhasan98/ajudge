@@ -8,10 +8,41 @@ import (
 	"time"
 )
 
+type Problem struct {
+	Oj        string
+	ProblemID string
+	Title     string
+	Data      []byte
+	FetchedAt time.Time
+}
+
 type Session struct {
 	Token  string
 	Data   []byte
 	Expiry time.Time
+}
+
+type Submission struct {
+	ID            int64
+	UserID        int64
+	Oj            string
+	ProblemID     string
+	ProblemTitle  string
+	LanguageID    string
+	LanguageName  string
+	Source        string
+	Judge         string
+	RemoteRunID   string
+	Status        string
+	VerdictText   string
+	ProgressDone  *int32
+	ProgressTotal *int32
+	TimeMs        *int32
+	MemoryKb      *int32
+	Attempts      int32
+	NextCheckAt   *time.Time
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
 }
 
 type User struct {

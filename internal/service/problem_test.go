@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"sync"
 	"testing"
 	"time"
 
@@ -20,14 +21,40 @@ type fakeJudge struct {
 	err     error
 	delay   time.Duration
 	problem domain.Problem
+
+	mu         sync.Mutex
+	submitted  []domain.SubmitRequest
+	submitErr  error
+	verdicts   []domain.Verdict // returned in order; the last one repeats
+	verdictErr error
 }
 
 func (f *fakeJudge) Name() string                          { return f.name }
 func (f *fakeJudge) OJs(context.Context) ([]string, error) { return f.ojs, nil }
 func (f *fakeJudge) Verdict(context.Context, string) (domain.Verdict, error) {
-	return domain.Verdict{}, nil
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.verdictErr != nil {
+		return domain.Verdict{}, f.verdictErr
+	}
+	if len(f.verdicts) == 0 {
+		return domain.Verdict{Status: domain.StatusQueued}, nil
+	}
+	v := f.verdicts[0]
+	if len(f.verdicts) > 1 {
+		f.verdicts = f.verdicts[1:]
+	}
+	return v, nil
 }
-func (f *fakeJudge) Submit(context.Context, domain.SubmitRequest) (string, error) { return "", nil }
+func (f *fakeJudge) Submit(_ context.Context, r domain.SubmitRequest) (string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.submitErr != nil {
+		return "", f.submitErr
+	}
+	f.submitted = append(f.submitted, r)
+	return "run-1", nil
+}
 func (f *fakeJudge) Languages(context.Context, domain.ProblemRef) ([]domain.Language, error) {
 	return []domain.Language{{ID: "1", Name: "C++"}}, nil
 }
@@ -46,7 +73,7 @@ func (f *fakeJudge) Search(ctx context.Context, _ domain.SearchQuery) ([]domain.
 }
 
 func newSvc(judges ...judge.Judge) *ProblemService {
-	return NewProblemService(judge.NewRegistry(judges...), 50*time.Millisecond, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	return NewProblemService(judge.NewRegistry(judges...), nil, 50*time.Millisecond, slog.New(slog.NewTextHandler(io.Discard, nil)))
 }
 
 func ps(oj, id string) domain.ProblemSummary {

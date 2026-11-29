@@ -21,11 +21,13 @@ func newTestRouter(ps ProblemService, as AuthService) http.Handler {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	sm := scs.New()
 	sm.Store = memstore.New()
+	sessions := NewSessions(sm)
 	return NewRouter(Deps{
-		Log:      log,
-		Sessions: sm,
-		Problems: NewProblemHandler(ps, log),
-		Auth:     NewAuthHandler(as, NewSessions(sm), log),
+		Log:         log,
+		Sessions:    sm,
+		Problems:    NewProblemHandler(ps, log),
+		Auth:        NewAuthHandler(as, sessions, log),
+		Submissions: NewSubmissionHandler(testSubs, testHub, sessions, make(chan struct{}), log),
 	})
 }
 

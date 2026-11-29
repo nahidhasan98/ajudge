@@ -16,10 +16,11 @@ const requestTimeout = 45 * time.Second
 
 // Deps are the handlers the router mounts.
 type Deps struct {
-	Log      *slog.Logger
-	Sessions *scs.SessionManager
-	Problems *ProblemHandler
-	Auth     *AuthHandler
+	Log         *slog.Logger
+	Sessions    *scs.SessionManager
+	Problems    *ProblemHandler
+	Auth        *AuthHandler
+	Submissions *SubmissionHandler
 }
 
 // NewRouter builds the HTTP routes.
@@ -34,11 +35,18 @@ func NewRouter(d Deps) http.Handler {
 	})
 
 	r.Route("/api/v1", func(api chi.Router) {
-		api.Use(middleware.Timeout(requestTimeout))
 		api.Use(requireJSONWrites)
-		api.Use(d.Sessions.LoadAndSave)
-		d.Problems.Routes(api)
-		d.Auth.Routes(api)
+
+		// Long-lived event streams: no timeout, no response buffering.
+		api.Group(d.Submissions.StreamRoute)
+
+		api.Group(func(api chi.Router) {
+			api.Use(middleware.Timeout(requestTimeout))
+			api.Use(d.Sessions.LoadAndSave)
+			d.Problems.Routes(api)
+			d.Auth.Routes(api)
+			d.Submissions.Routes(api)
+		})
 	})
 
 	r.NotFound(func(w http.ResponseWriter, r *http.Request) {

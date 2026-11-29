@@ -4,6 +4,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"sort"
@@ -14,6 +15,7 @@ import (
 	"github.com/nahidhasan98/ajudge/internal/domain"
 	"github.com/nahidhasan98/ajudge/internal/judge"
 	"golang.org/x/sync/errgroup"
+	"golang.org/x/sync/singleflight"
 )
 
 const (
@@ -21,16 +23,27 @@ const (
 	maxSearchParallel = 8
 )
 
+// problemCacheTTL is how long a scraped statement is served from the cache.
+const problemCacheTTL = 24 * time.Hour
+
+// ProblemCache stores scraped statements.
+type ProblemCache interface {
+	Get(ctx context.Context, ref domain.ProblemRef) (domain.Problem, time.Time, error)
+	Put(ctx context.Context, p domain.Problem) error
+}
+
 // ProblemService searches and reads problems across all judges.
 type ProblemService struct {
 	judges        *judge.Registry
+	cache         ProblemCache // may be nil
 	searchTimeout time.Duration
 	log           *slog.Logger
+	fetches       singleflight.Group // one judge fetch per problem at a time
 }
 
-// NewProblemService wires the service.
-func NewProblemService(judges *judge.Registry, searchTimeout time.Duration, log *slog.Logger) *ProblemService {
-	return &ProblemService{judges: judges, searchTimeout: searchTimeout, log: log}
+// NewProblemService wires the service. cache may be nil.
+func NewProblemService(judges *judge.Registry, cache ProblemCache, searchTimeout time.Duration, log *slog.Logger) *ProblemService {
+	return &ProblemService{judges: judges, cache: cache, searchTimeout: searchTimeout, log: log}
 }
 
 // OJs lists every origin judge users can pick from.
@@ -96,13 +109,49 @@ func (s *ProblemService) Search(ctx context.Context, q domain.SearchQuery) (doma
 	return res, nil
 }
 
-// Problem returns a full statement.
+// Problem returns a full statement, from the cache when it is fresh.
+// Concurrent requests for the same uncached problem share one judge fetch.
 func (s *ProblemService) Problem(ctx context.Context, ref domain.ProblemRef) (domain.Problem, error) {
 	j, err := s.forRef(ctx, ref)
 	if err != nil {
 		return domain.Problem{}, err
 	}
-	return j.Problem(ctx, ref)
+	var stale *domain.Problem
+	if s.cache != nil {
+		p, fetchedAt, err := s.cache.Get(ctx, ref)
+		switch {
+		case err == nil && time.Since(fetchedAt) < problemCacheTTL:
+			return p, nil
+		case err == nil:
+			stale = &p
+		case !errors.Is(err, domain.ErrNotFound):
+			s.log.WarnContext(ctx, "problem cache read failed", "problem", ref.String(), "err", err)
+		}
+	}
+
+	v, err, _ := s.fetches.Do(ref.String(), func() (any, error) {
+		// Detached from the first caller's context so its cancellation does
+		// not fail the other callers waiting on the same fetch.
+		fctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*s.searchTimeout+20*time.Second)
+		defer cancel()
+		p, err := j.Problem(fctx, ref)
+		if err != nil {
+			return domain.Problem{}, err
+		}
+		if s.cache != nil {
+			if err := s.cache.Put(fctx, p); err != nil {
+				s.log.WarnContext(fctx, "problem cache write failed", "problem", ref.String(), "err", err)
+			}
+		}
+		return p, nil
+	})
+	if err != nil {
+		if stale != nil && errors.Is(err, domain.ErrJudgeUnavailable) {
+			return *stale, nil // judge is down: an old copy beats an error
+		}
+		return domain.Problem{}, err
+	}
+	return v.(domain.Problem), nil
 }
 
 // Languages lists the languages a problem accepts.

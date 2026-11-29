@@ -53,6 +53,24 @@ func (s *Sessions) UserID(ctx context.Context) (int64, bool) {
 	return id, ok && id > 0
 }
 
+// loadReadOnly loads the session without scs.LoadAndSave, which buffers the
+// whole response and so cannot be used for streams. The session is not
+// saved afterwards, so handlers behind it must not modify it.
+func (s *Sessions) loadReadOnly(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		token := ""
+		if c, err := r.Cookie(s.sm.Cookie.Name); err == nil {
+			token = c.Value
+		}
+		ctx, err := s.sm.Load(r.Context(), token) // "" gives an empty session
+		if err != nil {
+			http.Error(w, "session unavailable", http.StatusInternalServerError)
+			return
+		}
+		next.ServeHTTP(w, r.WithContext(ctx))
+	})
+}
+
 // requireUser rejects requests without a signed-in user and puts the user id
 // in the request context.
 func (s *Sessions) requireUser(log *slog.Logger) func(http.Handler) http.Handler {
