@@ -111,6 +111,23 @@ Errors look like `{"error": {"code": "not_found", "message": "..."}}`.
 - Deleting a contest keeps its submissions as practice submissions.
 - Not yet: clarifications, private contests, unfreezing by the owner.
 
+## Importing v1 data
+
+`cmd/ajudge-import` copies users, submissions and contests from the v1 MongoDB into an empty v2 database in one transaction, keeping v1 IDs so old links still work.
+
+```bash
+mongorestore --gzip --archive=ajudge.archive.gz --nsFrom='ajudge.*' --nsTo='ajudge_import.*'
+DATABASE_URL=... go run ./cmd/ajudge-import -db ajudge_import -dry-run   # report only
+DATABASE_URL=... go run ./cmd/ajudge-import -db ajudge_import
+```
+
+- Passwords stay bcrypt; v2 accepts them and upgrades to argon2id at the next sign-in. Confirmed accounts stay confirmed.
+- Usernames that break the v2 rule (3–30 letters, digits, `.`, `-`, `_`) or clash case-insensitively are renamed; the tool prints each rename.
+- v1 verdict text is mapped to a status (the original text is kept). Submissions that were never judged become `OTHER`; nothing is re-checked.
+- Problem titles missing on old submissions come from the v1 problem cache.
+- Sessions and email tokens are cleared, since imported users reuse v1 IDs.
+- Not imported: OJ rank counters, Discord notification logs, contest clarifications, pending email tokens.
+
 ## Tests
 
 ```bash

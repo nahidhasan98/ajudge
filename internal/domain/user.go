@@ -37,12 +37,16 @@ const (
 	MaxPasswordLen = 128
 )
 
-var usernameRe = regexp.MustCompile(`^[A-Za-z0-9_]{3,30}$`)
+// UsernamePattern is also enforced by the users_username_format check.
+const UsernamePattern = `^[A-Za-z0-9_.-]{3,30}$`
 
-// ValidateUsername allows 3–30 letters, digits and underscores.
+var usernameRe = regexp.MustCompile(UsernamePattern)
+
+// ValidateUsername allows 3–30 letters, digits, dots, dashes and
+// underscores (v1 allowed dots and dashes, so old accounts keep their names).
 func ValidateUsername(s string) error {
 	if !usernameRe.MatchString(s) {
-		return fmt.Errorf("%w: username must be 3–30 letters, digits or underscores", ErrInvalidInput)
+		return fmt.Errorf("%w: username must be 3–30 letters, digits, dots, dashes or underscores", ErrInvalidInput)
 	}
 	return nil
 }
