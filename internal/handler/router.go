@@ -26,11 +26,23 @@ type Deps struct {
 	Profiles    *ProfileHandler
 	// Web serves the frontend for every path outside /api; nil in development.
 	Web http.Handler
+	// Public is configuration the frontend needs, served at /api/v1/config.
+	Public PublicConfig
+	// TrustProxyHeaders takes the client address from X-Forwarded-For.
+	TrustProxyHeaders bool
+}
+
+// PublicConfig is safe to show anyone.
+type PublicConfig struct {
+	TurnstileSiteKey string `json:"turnstileSiteKey"`
 }
 
 // NewRouter builds the HTTP routes.
 func NewRouter(d Deps) http.Handler {
 	r := chi.NewRouter()
+	if d.TrustProxyHeaders {
+		r.Use(middleware.RealIP)
+	}
 	r.Use(middleware.RequestID)
 	r.Use(requestLogger(d.Log))
 	r.Use(middleware.Recoverer)
@@ -49,6 +61,9 @@ func NewRouter(d Deps) http.Handler {
 		api.Group(func(api chi.Router) {
 			api.Use(middleware.Timeout(requestTimeout))
 			api.Use(d.Sessions.LoadAndSave)
+			api.Get("/config", func(w http.ResponseWriter, _ *http.Request) {
+				writeJSON(w, http.StatusOK, d.Public)
+			})
 			d.Problems.Routes(api)
 			d.Auth.Routes(api)
 			d.Submissions.Routes(api)

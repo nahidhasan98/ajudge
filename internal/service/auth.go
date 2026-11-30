@@ -45,8 +45,17 @@ type AuthService struct {
 	users  UserRepository
 	mailer Mailer
 	appURL string // frontend base URL used in emailed links
+	human  HumanCheck
 	log    *slog.Logger
 }
+
+// HumanCheck tells people from bots at sign-up (Cloudflare Turnstile).
+type HumanCheck interface {
+	Verify(ctx context.Context, token, remoteIP string) error
+}
+
+// RequireHumanCheck makes Register verify a human-check token.
+func (s *AuthService) RequireHumanCheck(h HumanCheck) { s.human = h }
 
 func NewAuthService(users UserRepository, mailer Mailer, appURL string, log *slog.Logger) *AuthService {
 	return &AuthService{users: users, mailer: mailer, appURL: strings.TrimSuffix(appURL, "/"), log: log}
@@ -58,10 +67,25 @@ type RegisterInput struct {
 	Email    string
 	FullName string
 	Password string
+
+	// Honeypot is a form field people never see. Bots that fill every
+	// field fill it too.
+	Honeypot   string
+	HumanToken string // from the human-check widget, when one is required
+	RemoteIP   string
 }
 
 // Register creates an account and emails a verification link.
 func (s *AuthService) Register(ctx context.Context, in RegisterInput) (domain.User, error) {
+	if in.Honeypot != "" {
+		s.log.WarnContext(ctx, "sign-up rejected: honeypot filled", "ip", in.RemoteIP)
+		return domain.User{}, fmt.Errorf("%w: the account could not be created", domain.ErrInvalidInput)
+	}
+	if s.human != nil {
+		if err := s.human.Verify(ctx, in.HumanToken, in.RemoteIP); err != nil {
+			return domain.User{}, err
+		}
+	}
 	in.Username = strings.TrimSpace(in.Username)
 	in.FullName = strings.TrimSpace(in.FullName)
 	if err := domain.ValidateUsername(in.Username); err != nil {

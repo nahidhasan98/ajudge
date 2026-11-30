@@ -26,6 +26,7 @@ import (
 	"github.com/nahidhasan98/ajudge/internal/live"
 	"github.com/nahidhasan98/ajudge/internal/mail"
 	"github.com/nahidhasan98/ajudge/internal/repository/postgres"
+	"github.com/nahidhasan98/ajudge/internal/security/turnstile"
 	"github.com/nahidhasan98/ajudge/internal/service"
 	"github.com/nahidhasan98/ajudge/web"
 )
@@ -107,6 +108,13 @@ func run() error {
 	hub := live.NewHub[domain.Submission](32)
 	problems := service.NewProblemService(registry, postgres.NewProblemCache(pool), cfg.Scraper.SearchTimeout, log)
 	auth := service.NewAuthService(users, mailQueue, cfg.App.BaseURL, log)
+	var siteKey string
+	if cfg.Signup.Turnstile() {
+		auth.RequireHumanCheck(turnstile.New(cfg.Signup.TurnstileSecret))
+		siteKey = cfg.Signup.TurnstileSiteKey
+	} else {
+		log.Info("sign-up human check off (set TURNSTILE_SITE_KEY and TURNSTILE_SECRET to turn it on)")
+	}
 
 	// The verdict worker polls judges for pending submissions in the background.
 	worker := service.NewVerdictWorker(subRepo, registry, hub, log)
@@ -127,7 +135,7 @@ func run() error {
 	// The frontend is embedded when built with -tags embedweb (make build).
 	var webHandler http.Handler
 	if dist := web.Dist(); dist != nil {
-		if webHandler, err = handler.SPA(dist); err != nil {
+		if webHandler, err = handler.SPA(dist, handler.SPAOptions{Turnstile: cfg.Signup.Turnstile()}); err != nil {
 			return err
 		}
 	} else {
@@ -135,14 +143,16 @@ func run() error {
 	}
 
 	router := handler.NewRouter(handler.Deps{
-		Log:         log,
-		Sessions:    sessions,
-		Problems:    handler.NewProblemHandler(problems, log),
-		Auth:        handler.NewAuthHandler(auth, appSessions, log),
-		Submissions: handler.NewSubmissionHandler(submissions, hub, appSessions, streamsDone, log),
-		Contests:    handler.NewContestHandler(contests, hub, appSessions, streamsDone, log),
-		Profiles:    handler.NewProfileHandler(service.NewProfileService(users, postgres.NewStatsRepo(pool)), log),
-		Web:         webHandler,
+		Log:               log,
+		Sessions:          sessions,
+		Problems:          handler.NewProblemHandler(problems, log),
+		Auth:              handler.NewAuthHandler(auth, appSessions, log),
+		Submissions:       handler.NewSubmissionHandler(submissions, hub, appSessions, streamsDone, log),
+		Contests:          handler.NewContestHandler(contests, hub, appSessions, streamsDone, log),
+		Profiles:          handler.NewProfileHandler(service.NewProfileService(users, postgres.NewStatsRepo(pool)), log),
+		Web:               webHandler,
+		Public:            handler.PublicConfig{TurnstileSiteKey: siteKey},
+		TrustProxyHeaders: cfg.HTTP.TrustProxyHeaders,
 	})
 
 	srv := &http.Server{

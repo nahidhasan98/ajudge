@@ -68,7 +68,8 @@ export const api = {
   // auth
   me: () => request<User>('GET', '/auth/me'),
   login: (login: string, password: string) => request<User>('POST', '/auth/login', { login, password }),
-  register: (b: { username: string; email: string; fullName: string; password: string }) =>
+  config: () => request<{ turnstileSiteKey: string }>('GET', '/config'),
+  register: (b: { username: string; email: string; fullName: string; password: string; website: string; humanToken: string }) =>
     request<User>('POST', '/auth/register', b),
   logout: () => request<void>('POST', '/auth/logout', {}),
   verifyEmail: (token: string) => request<void>('POST', '/auth/verify-email', { token }),

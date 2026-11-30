@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -158,5 +159,25 @@ func TestLoginIsRateLimited(t *testing.T) {
 	}
 	if last != http.StatusTooManyRequests {
 		t.Fatalf("12th attempt: %d, want 429", last)
+	}
+}
+
+func TestPublicConfig(t *testing.T) {
+	deps := testDeps(&fakeProblems{}, &fakeAuth{})
+	deps.Public = PublicConfig{TurnstileSiteKey: "0x4AAA"}
+	rec := httptest.NewRecorder()
+	NewRouter(deps).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/config", nil))
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"turnstileSiteKey":"0x4AAA"`) {
+		t.Errorf("config: %d %s", rec.Code, rec.Body)
+	}
+}
+
+func TestInvalidInputMessage(t *testing.T) {
+	_, _, msg := classify(fmt.Errorf("%w: the start time is in the past", domain.ErrInvalidInput))
+	if msg != "The start time is in the past." {
+		t.Errorf("msg = %q", msg)
+	}
+	if _, _, msg = classify(domain.ErrInvalidInput); msg != "The request is not valid." {
+		t.Errorf("bare msg = %q", msg)
 	}
 }

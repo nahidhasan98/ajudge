@@ -100,7 +100,8 @@ Verdict `status` is one of `QUEUED RUNNING AC WA TLE MLE OLE RE CE PE JE OTHER`;
 Security notes:
 - Sessions are server-side (Postgres) with an HttpOnly, SameSite=Lax cookie; the token is renewed on login.
 - Every POST/PUT/DELETE must be `application/json`. Browsers can't send that cross-site without a CORS preflight, which is never allowed, so this blocks CSRF.
-- Auth endpoints are rate-limited per IP (10/minute).
+- Auth endpoints are rate-limited per IP (10/minute). Behind a reverse proxy set `TRUST_PROXY_HEADERS=true`, or every client shares the proxy's address.
+- Sign-up has a hidden honeypot field that bots fill in. With `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET` set it also requires a Cloudflare Turnstile check (the CSP then allows `challenges.cloudflare.com`); `GET /api/v1/config` gives the frontend the site key.
 - Source code never goes into lists or live events, only to its author.
 - Emailed tokens are random and stored only as SHA-256 hashes; they are single-use and expire (verify 48 h, reset 1 h).
 

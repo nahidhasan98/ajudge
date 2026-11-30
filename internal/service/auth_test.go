@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/url"
@@ -250,5 +251,43 @@ func TestLegacyBcryptUserIsUpgraded(t *testing.T) {
 	}
 	if _, err := svc.Login(ctx, "old_user", "imported pw"); err != nil {
 		t.Fatalf("login after upgrade: %v", err)
+	}
+}
+
+type fakeHuman struct{ gotToken, gotIP string }
+
+func (f *fakeHuman) Verify(_ context.Context, token, ip string) error {
+	f.gotToken, f.gotIP = token, ip
+	if token != "ok" {
+		return fmt.Errorf("%w: human check failed", domain.ErrInvalidInput)
+	}
+	return nil
+}
+
+func TestRegisterBotChecks(t *testing.T) {
+	svc, users, _ := newAuth()
+	ctx := context.Background()
+	in := RegisterInput{Username: "human", Email: "h@example.com", Password: "long enough", RemoteIP: "203.0.113.9"}
+
+	bot := in
+	bot.Honeypot = "http://spam.example"
+	if _, err := svc.Register(ctx, bot); !errors.Is(err, domain.ErrInvalidInput) {
+		t.Errorf("honeypot: err = %v", err)
+	}
+
+	human := &fakeHuman{}
+	svc.RequireHumanCheck(human)
+	if _, err := svc.Register(ctx, in); !errors.Is(err, domain.ErrInvalidInput) {
+		t.Errorf("no token: err = %v", err)
+	}
+	in.HumanToken = "ok"
+	if _, err := svc.Register(ctx, in); err != nil {
+		t.Fatalf("with token: %v", err)
+	}
+	if human.gotIP != "203.0.113.9" {
+		t.Errorf("ip = %q", human.gotIP)
+	}
+	if _, err := users.ByUsername(ctx, "human"); err != nil {
+		t.Errorf("user not created: %v", err)
 	}
 }

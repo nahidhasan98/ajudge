@@ -21,6 +21,7 @@ type Config struct {
 	VJudge   Account `envPrefix:"VJUDGE_"`
 	Toph     Account `envPrefix:"TOPH_"`
 	Scraper  Scraper
+	Signup   Signup
 }
 
 // HTTP configures the API server.
@@ -29,6 +30,10 @@ type HTTP struct {
 	ReadTimeout     time.Duration `env:"HTTP_READ_TIMEOUT" envDefault:"15s"`
 	WriteTimeout    time.Duration `env:"HTTP_WRITE_TIMEOUT" envDefault:"60s"`
 	ShutdownTimeout time.Duration `env:"HTTP_SHUTDOWN_TIMEOUT" envDefault:"20s"`
+	// TrustProxyHeaders takes the client address from X-Forwarded-For /
+	// X-Real-IP. Turn it on only behind a reverse proxy that sets them;
+	// otherwise clients could pick their own address and dodge rate limits.
+	TrustProxyHeaders bool `env:"TRUST_PROXY_HEADERS" envDefault:"false"`
 }
 
 // Log configures structured logging.
@@ -91,3 +96,13 @@ func Load() (Config, error) {
 	}
 	return cfg, nil
 }
+
+// Signup configures bot protection on the sign-up form. With both Turnstile
+// keys set, sign-up requires a Cloudflare Turnstile check.
+type Signup struct {
+	TurnstileSiteKey string `env:"TURNSTILE_SITE_KEY"`
+	TurnstileSecret  string `env:"TURNSTILE_SECRET"`
+}
+
+// Turnstile reports whether the human check is configured.
+func (s Signup) Turnstile() bool { return s.TurnstileSiteKey != "" && s.TurnstileSecret != "" }

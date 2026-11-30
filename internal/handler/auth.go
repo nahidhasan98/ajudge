@@ -69,16 +69,21 @@ func toUserDTO(u domain.User) userDTO {
 
 func (h *AuthHandler) register(w http.ResponseWriter, r *http.Request) {
 	var in struct {
-		Username string `json:"username"`
-		Email    string `json:"email"`
-		FullName string `json:"fullName"`
-		Password string `json:"password"`
+		Username   string `json:"username"`
+		Email      string `json:"email"`
+		FullName   string `json:"fullName"`
+		Password   string `json:"password"`
+		Website    string `json:"website"` // honeypot
+		HumanToken string `json:"humanToken"`
 	}
 	if err := decodeJSON(w, r, &in); err != nil {
 		writeError(w, r, h.log, err)
 		return
 	}
-	u, err := h.svc.Register(r.Context(), service.RegisterInput(in))
+	u, err := h.svc.Register(r.Context(), service.RegisterInput{
+		Username: in.Username, Email: in.Email, FullName: in.FullName, Password: in.Password,
+		Honeypot: in.Website, HumanToken: in.HumanToken, RemoteIP: clientIP(r),
+	})
 	if err != nil {
 		writeError(w, r, h.log, err)
 		return

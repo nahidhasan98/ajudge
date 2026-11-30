@@ -14,7 +14,7 @@ func TestSPA(t *testing.T) {
 		"assets/app-1.js": {Data: []byte("console.log(1)")},
 		"favicon.svg":     {Data: []byte("<svg/>")},
 	}
-	spa, err := SPA(dist)
+	spa, err := SPA(dist, SPAOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -56,5 +56,18 @@ func TestSPA(t *testing.T) {
 	router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
 	if csp := rec.Header().Get("Content-Security-Policy"); !strings.Contains(csp, "script-src 'self'") {
 		t.Errorf("index has CSP %q", csp)
+	}
+}
+
+func TestSPATurnstileCSP(t *testing.T) {
+	spa, err := SPA(fstest.MapFS{"index.html": {Data: []byte("x")}}, SPAOptions{Turnstile: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	spa.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+	csp := rec.Header().Get("Content-Security-Policy")
+	if !strings.Contains(csp, "script-src 'self' https://challenges.cloudflare.com") || !strings.Contains(csp, "frame-src https://challenges.cloudflare.com") {
+		t.Errorf("csp = %q", csp)
 	}
 }

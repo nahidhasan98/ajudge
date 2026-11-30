@@ -174,11 +174,7 @@ func (l *ipLimiter) allow(key string) bool {
 func (l *ipLimiter) middleware(log *slog.Logger) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			host, _, err := net.SplitHostPort(r.RemoteAddr)
-			if err != nil {
-				host = r.RemoteAddr
-			}
-			if !l.allow(strings.ToLower(host)) {
+			if !l.allow(strings.ToLower(clientIP(r))) {
 				w.Header().Set("Retry-After", "60")
 				writeError(w, r, log, domain.ErrRateLimited)
 				return
@@ -186,4 +182,15 @@ func (l *ipLimiter) middleware(log *slog.Logger) func(http.Handler) http.Handler
 			next.ServeHTTP(w, r)
 		})
 	}
+}
+
+// clientIP is the address of the client. Behind a trusted reverse proxy,
+// TRUST_PROXY_HEADERS makes chi's RealIP middleware put the forwarded
+// address into RemoteAddr first.
+func clientIP(r *http.Request) string {
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return r.RemoteAddr
+	}
+	return host
 }

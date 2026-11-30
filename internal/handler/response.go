@@ -59,7 +59,7 @@ func classify(err error) (status int, code, msg string) {
 	case errors.As(err, &rejected):
 		return http.StatusUnprocessableEntity, "submit_rejected", rejected.Reason
 	case errors.Is(err, domain.ErrInvalidInput):
-		return http.StatusBadRequest, "invalid_input", err.Error()
+		return http.StatusBadRequest, "invalid_input", detail(err, domain.ErrInvalidInput, "The request is not valid.")
 	case errors.Is(err, domain.ErrNotFound):
 		return http.StatusNotFound, "not_found", "Not found."
 	case errors.Is(err, domain.ErrUnsupportedJudge):
@@ -82,5 +82,9 @@ func detail(err, base error, fallback string) string {
 	if !ok || reason == "" {
 		return fallback
 	}
-	return strings.ToUpper(reason[:1]) + reason[1:] + "."
+	reason = strings.ToUpper(reason[:1]) + reason[1:]
+	if !strings.HasSuffix(reason, ".") && !strings.HasSuffix(reason, "?") && !strings.HasSuffix(reason, "!") {
+		reason += "."
+	}
+	return reason
 }

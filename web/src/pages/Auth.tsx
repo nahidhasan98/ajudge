@@ -1,7 +1,8 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { toast } from '../components/Toast'
+import { Turnstile } from '../components/Turnstile'
 import { api, ApiError } from '../lib/api'
 import { meKey, useMe } from '../lib/auth'
 
@@ -67,10 +68,16 @@ export function LoginPage() {
 export function RegisterPage() {
   const qc = useQueryClient()
   const navigate = useNavigate()
-  const [f, setF] = useState({ username: '', email: '', fullName: '', password: '' })
+  const [f, setF] = useState({ username: '', email: '', fullName: '', password: '', website: '' })
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value })
+  const cfg = useQuery({ queryKey: ['config'], queryFn: api.config, staleTime: Infinity })
+  const siteKey = cfg.data?.turnstileSiteKey ?? ''
+  const [humanToken, setHumanToken] = useState('')
+  const [resetKey, setResetKey] = useState(0)
   const m = useMutation({
-    mutationFn: () => api.register({ ...f, username: f.username.trim(), email: f.email.trim(), fullName: f.fullName.trim() }),
+    mutationFn: () =>
+      api.register({ ...f, username: f.username.trim(), email: f.email.trim(), fullName: f.fullName.trim(), humanToken }),
+    onError: () => siteKey && setResetKey((k) => k + 1), // tokens are single-use
     onSuccess: (u) => {
       qc.setQueryData(meKey, u)
       toast('info', 'Welcome to AJudge', 'We sent you an email to confirm your address.')
@@ -84,8 +91,16 @@ export function RegisterPage() {
         <Field label="Full name" autoComplete="name" required value={f.fullName} onChange={set('fullName')} />
         <Field label="Email" type="email" autoComplete="email" required value={f.email} onChange={set('email')} />
         <Field label="Password" type="password" autoComplete="new-password" required minLength={8} value={f.password} onChange={set('password')} help="At least 8 characters." />
+        {/* Honeypot: hidden from people and screen readers; bots fill it in. */}
+        <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+          <label>
+            Website
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" value={f.website} onChange={set('website')} />
+          </label>
+        </div>
+        {siteKey && <Turnstile siteKey={siteKey} onToken={setHumanToken} resetKey={resetKey} />}
         <FormError error={m.error} />
-        <button className="btn btn-primary btn-lg" disabled={m.isPending}>
+        <button className="btn btn-primary btn-lg" disabled={m.isPending || (!!siteKey && !humanToken)}>
           {m.isPending ? 'Creating…' : 'Create account'}
         </button>
       </form>
