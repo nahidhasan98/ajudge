@@ -5,6 +5,8 @@ import { ContestLayout, ContestOverview, ContestSubmissionsPage, StandingsPage }
 import { EditContestPage, NewContestPage } from './pages/ContestForm'
 import { ContestsPage } from './pages/Contests'
 import { HomePage, NotFoundPage } from './pages/Home'
+import { LeaderboardPage, type LeaderboardSearch } from './pages/Leaderboard'
+import { ProfilePage } from './pages/Profile'
 import { ProblemsPage, type ProblemsSearch } from './pages/Problems'
 import { SubmissionsPage, type SubmissionsSearch } from './pages/Submissions'
 import type { ContestPhase } from './lib/types'
@@ -66,12 +68,19 @@ const register = createRoute({ getParentRoute: () => root, path: '/register', co
 const verify = createRoute({ getParentRoute: () => root, path: '/verify-email', component: VerifyEmailPage, ...tokenSearch })
 const forgot = createRoute({ getParentRoute: () => root, path: '/forgot-password', component: ForgotPasswordPage })
 const reset = createRoute({ getParentRoute: () => root, path: '/reset-password', component: ResetPasswordPage, ...tokenSearch })
+const profile = createRoute({ getParentRoute: () => root, path: '/users/$username', component: ProfilePage })
+const leaderboard = createRoute({
+  getParentRoute: () => root,
+  path: '/leaderboard',
+  component: LeaderboardPage,
+  validateSearch: (s): LeaderboardSearch => ({ oj: str(s.oj), page: Number(s.page) > 1 ? Math.floor(Number(s.page)) : undefined }),
+})
 const account = createRoute({ getParentRoute: () => root, path: '/account', component: AccountPage })
 
 const tree = root.addChildren([
   home, problems, problem, submissions, submission,
   contests, newContest, editContest, contest.addChildren([contestIndex, contestProblem, contestSubs, standings]),
-  login, register, verify, forgot, reset, account,
+  profile, leaderboard, login, register, verify, forgot, reset, account,
 ])
 
 // Plain query strings (?q=1000), not JSON-encoded values; each route's

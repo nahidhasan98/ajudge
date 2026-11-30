@@ -23,6 +23,7 @@ type Deps struct {
 	Auth        *AuthHandler
 	Submissions *SubmissionHandler
 	Contests    *ContestHandler
+	Profiles    *ProfileHandler
 	// Web serves the frontend for every path outside /api; nil in development.
 	Web http.Handler
 }
@@ -52,6 +53,7 @@ func NewRouter(d Deps) http.Handler {
 			d.Auth.Routes(api)
 			d.Submissions.Routes(api)
 			d.Contests.Routes(api)
+			d.Profiles.Routes(api)
 		})
 	})
 

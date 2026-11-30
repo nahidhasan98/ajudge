@@ -1,5 +1,6 @@
 import type {
-  Contest, ContestInput, ContestPhase, Language, Page, Problem, SearchResult, Standings, Submission, User,
+  Contest, ContestInput, ContestPhase, JudgeTotal, Language, LeaderboardEntry, Page, Problem, Profile, SearchResult,
+  Standings, Submission, User,
 } from './types'
 
 /** An error response from the API: {"error": {"code", "message"}}. */
@@ -100,4 +101,10 @@ export const api = {
   contestSubmissions: (id: number, q: SubmissionQuery) =>
     request<Page<Submission>>('GET', `/contests/${id}/submissions` + qs(q)),
   standings: (id: number) => request<Standings>('GET', `/contests/${id}/standings`),
+
+  // people
+  profile: (username: string, tz?: string) => request<Profile>('GET', `/users/${enc(username)}` + qs({ tz })),
+  leaderboard: (oj: string | undefined, limit: number, offset: number) =>
+    request<{ total: number; items: LeaderboardEntry[] }>('GET', '/leaderboard' + qs({ oj, limit, offset })),
+  judgeTotals: () => request<{ items: JudgeTotal[] }>('GET', '/leaderboard/judges'),
 }

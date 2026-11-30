@@ -48,7 +48,7 @@ export function SubmissionTable({
                   <td>
                     <span className="inline-flex items-center gap-2">
                       <span className="avatar">{initials(s.username)}</span>
-                      <Link to="/submissions" search={{ user: s.username }} className="!text-text">
+                      <Link to="/users/$username" params={{ username: s.username }} className="!text-text">
                         {s.username}
                       </Link>
                     </span>

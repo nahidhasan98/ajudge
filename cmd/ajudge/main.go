@@ -141,6 +141,7 @@ func run() error {
 		Auth:        handler.NewAuthHandler(auth, appSessions, log),
 		Submissions: handler.NewSubmissionHandler(submissions, hub, appSessions, streamsDone, log),
 		Contests:    handler.NewContestHandler(contests, hub, appSessions, streamsDone, log),
+		Profiles:    handler.NewProfileHandler(service.NewProfileService(users, postgres.NewStatsRepo(pool)), log),
 		Web:         webHandler,
 	})
 

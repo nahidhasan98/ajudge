@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router'
-import { ChevronDown, LogOut, Menu, Moon, Plus, Search, Sun, User as UserIcon, ListChecks } from 'lucide-react'
+import { ChevronDown, ListChecks, LogOut, Menu, Moon, Plus, Search, Settings, Sun, User as UserIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import { meKey, useMe } from '../lib/auth'
@@ -14,6 +14,7 @@ const nav = [
   { to: '/problems', label: 'Problems' },
   { to: '/contests', label: 'Contests' },
   { to: '/submissions', label: 'Submissions' },
+  { to: '/leaderboard', label: 'Leaderboard' },
 ] as const
 
 export function Layout() {
@@ -111,10 +112,10 @@ function Header() {
           ))}
           <hr className="sep my-1.5" />
           {me.data ? (
-            <span className="navlink !h-11 gap-2">
+            <Link to="/users/$username" params={{ username: me.data.username }} className="navlink !h-11 gap-2">
               <span className="avatar">{initials(me.data.username)}</span>
               {me.data.username}
-            </span>
+            </Link>
           ) : (
             <>
               <Link to="/login" className="navlink !h-11">
@@ -205,6 +206,9 @@ function AccountMenu({ username }: { username: string }) {
       </button>
       {open && (
         <div className="pop menu" role="menu" onClick={() => setOpen(false)}>
+          <Link to="/users/$username" params={{ username }} role="menuitem">
+            <UserIcon size={14} /> Profile
+          </Link>
           <Link to="/submissions" search={{ mine: true }} role="menuitem">
             <ListChecks size={14} /> My submissions
           </Link>
@@ -212,7 +216,7 @@ function AccountMenu({ username }: { username: string }) {
             <Plus size={14} /> Create contest
           </Link>
           <Link to="/account" role="menuitem">
-            <UserIcon size={14} /> Account
+            <Settings size={14} /> Account
           </Link>
           <hr className="sep my-1" />
           <button role="menuitem" onClick={() => logout.mutate()}>

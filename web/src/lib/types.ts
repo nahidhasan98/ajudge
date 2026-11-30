@@ -96,3 +96,21 @@ export type Standings = {
   problems: { label: string; title: string; solved: number; tried: number }[]
   rows: { rank: number; username: string; solved: number; penalty: number; cells: StandingCell[] }[]
 }
+
+export type Profile = {
+  username: string
+  fullName: string
+  joinedAt: string
+  rank: number | null
+  solved: number
+  tried: number
+  submissions: number
+  accepted: number
+  verdicts: Record<string, number>
+  judges: { oj: string; solved: number }[]
+  activity: { day: string; count: number }[]
+  timeZone: string
+}
+
+export type LeaderboardEntry = { rank: number; username: string; fullName: string; solved: number }
+export type JudgeTotal = { oj: string; problems: number; users: number }

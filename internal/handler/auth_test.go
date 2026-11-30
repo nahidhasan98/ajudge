@@ -33,6 +33,7 @@ func testDeps(ps ProblemService, as AuthService) Deps {
 		Auth:        NewAuthHandler(as, sessions, log),
 		Submissions: NewSubmissionHandler(testSubs, testHub, sessions, make(chan struct{}), log),
 		Contests:    NewContestHandler(testContests, testHub, sessions, make(chan struct{}), log),
+		Profiles:    NewProfileHandler(testProfiles, log),
 	}
 }
 

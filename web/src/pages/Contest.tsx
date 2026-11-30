@@ -220,7 +220,9 @@ export function ContestOverview() {
               </>
             )}
             <dt className="muted">Author</dt>
-            <dd className="m-0">{c.owner}</dd>
+            <dd className="m-0">
+              <Link to="/users/$username" params={{ username: c.owner }}>{c.owner}</Link>
+            </dd>
           </dl>
           {c.description && <p className="m-0 border-t border-border p-4 text-[13px] whitespace-pre-wrap">{c.description}</p>}
           <p className="m-0 border-t border-border p-4 text-xs muted">
@@ -335,7 +337,9 @@ function StandingsTable({ s, me, id }: { s: Standings; me?: string; id: number }
                   <tr key={r.username}>
                     <td className="stk left-0 mono tnum pr-3 text-right" style={bg}>{r.rank}</td>
                     <td className="stk left-14 px-3 font-medium" style={bg}>
-                      {r.username}
+                      <Link to="/users/$username" params={{ username: r.username }} className="!text-text">
+                        {r.username}
+                      </Link>
                       {self && <span className="badge b-acc nodot ml-2">You</span>}
                     </td>
                     <td className="mono tnum pr-3 text-right font-semibold" style={bg}>{r.solved}</td>

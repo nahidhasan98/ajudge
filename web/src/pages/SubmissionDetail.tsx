@@ -51,7 +51,7 @@ export function SubmissionPage() {
                 <JudgeChip oj={s.oj} /> <span className="mono muted ml-1">{s.problemId}</span>
               </Item>
               <Item k="User">
-                <Link to="/submissions" search={{ user: s.username }}>{s.username}</Link>
+                <Link to="/users/$username" params={{ username: s.username }}>{s.username}</Link>
               </Item>
               <Item k="Language">{s.languageName}</Item>
               <Item k="Time · Memory">

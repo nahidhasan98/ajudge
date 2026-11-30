@@ -84,6 +84,9 @@ After changing `queries/*.sql` or a migration, run `sqlc generate`.
 | GET | `/api/v1/contests/{id}/submissions` | submission filters plus `?label=` |
 | GET | `/api/v1/contests/{id}/standings` | ICPC scoreboard |
 | GET | `/api/v1/contests/{id}/stream` | public SSE; refetch standings on each `submission` event |
+| GET | `/api/v1/users/{username}?tz=` | public profile: totals, rank, verdicts, solved per judge, daily activity for 53 weeks in `tz` |
+| GET | `/api/v1/leaderboard?oj=&limit=&offset=` | users by distinct problems solved; `{total, items}` |
+| GET | `/api/v1/leaderboard/judges` | problems solved per judge across all users |
 
 ## Submissions and verdicts
 
@@ -102,6 +105,12 @@ Security notes:
 - Emailed tokens are random and stored only as SHA-256 hashes; they are single-use and expire (verify 48 h, reset 1 h).
 
 Errors look like `{"error": {"code": "not_found", "message": "..."}}`.
+
+## Profiles and leaderboard
+
+- Solved = distinct (judge, problem) pairs with an accepted submission, contest or practice. The leaderboard ranks by that; equal counts share a rank and the one who reached it first is listed first.
+- Verdicts still hidden by a contest freeze are left out of every count, so profiles can't leak them.
+- The profile's queries run in parallel (errgroup); a partial index on accepted submissions keeps them cheap.
 
 ## Contests
 
