@@ -1,2 +1,12 @@
-# docker mongodata
-/mongodata
+.git
+.claude
+**/node_modules
+web/dist
+bin
+ajudge
+vault
+.env
+mongodata
+docs/design
+log
+assets/temp
