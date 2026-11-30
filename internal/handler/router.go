@@ -3,6 +3,7 @@ package handler
 import (
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/alexedwards/scs/v2"
@@ -22,6 +23,8 @@ type Deps struct {
 	Auth        *AuthHandler
 	Submissions *SubmissionHandler
 	Contests    *ContestHandler
+	// Web serves the frontend for every path outside /api; nil in development.
+	Web http.Handler
 }
 
 // NewRouter builds the HTTP routes.
@@ -52,8 +55,15 @@ func NewRouter(d Deps) http.Handler {
 		})
 	})
 
-	r.NotFound(func(w http.ResponseWriter, r *http.Request) {
+	apiNotFound := func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusNotFound, errorBody{Error: errorDetail{Code: "not_found", Message: "No such endpoint."}})
+	}
+	r.NotFound(func(w http.ResponseWriter, r *http.Request) {
+		if d.Web == nil || r.URL.Path == "/api" || strings.HasPrefix(r.URL.Path, "/api/") {
+			apiNotFound(w, r)
+			return
+		}
+		d.Web.ServeHTTP(w, r)
 	})
 	r.MethodNotAllowed(func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusMethodNotAllowed, errorBody{Error: errorDetail{Code: "method_not_allowed", Message: "Method not allowed."}})

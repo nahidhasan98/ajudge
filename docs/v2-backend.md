@@ -20,6 +20,7 @@ internal/security/password/     argon2id hashing; accepts old bcrypt hashes and 
 internal/live/         in-process pub/sub hub behind the event streams
 internal/mail/         background email queue (SMTP, or log-only in development)
 migrations/            goose SQL migrations, embedded and applied on start
+web/                   React frontend (Vite); web/dist is embedded with -tags embedweb
 ```
 
 Dependencies point inwards: handler → service → judge → domain.
@@ -30,7 +31,27 @@ Dependencies point inwards: handler → service → judge → domain.
 docker compose -f compose.dev.yml up -d   # Postgres on :5433 (+ ajudge_test database)
 cp .env.example .env                      # fill in the bot accounts
 go run ./cmd/ajudge                       # migrates, then listens on :8080
+cd web && npm install && npm run dev      # UI on http://localhost:5173, proxies /api to :8080
 ```
+
+Production is one binary with the UI inside:
+
+```bash
+make build                                # npm ci + vite build, then go build -tags embedweb -o bin/ajudge
+APP_BASE_URL=https://your.host bin/ajudge # emailed links point at APP_BASE_URL
+```
+
+Without `-tags embedweb` the server serves only the API.
+
+## Frontend
+
+React 19 + TypeScript, Vite, Tailwind v4, TanStack Router (code-based routes) and Query, CodeMirror 6, KaTeX. The colours, type and component classes are the Claude Design system (`src/index.css`): dark by default, light as a full peer, tokens as CSS variables that Tailwind utilities also read.
+
+- `src/lib/api.ts` is the typed API client; `src/lib/live.ts` merges Server-Sent Events into the query cache, so verdicts update in every list and page without refetching.
+- Signed in, each tab holds one `/submissions/stream`; verdicts show live and a toast announces final ones. Contest pages also hold the public contest stream and refetch standings on each event.
+- The problem page is a resizable split (statement | editor). Drafts are kept per problem in localStorage, the language per judge; Ctrl/Cmd+Enter submits.
+- Pages with the editor or KaTeX are lazy-loaded; the main bundle is ~125 KB gzipped.
+- The Go side (`handler.SPA`) serves `/assets/*` as immutable, any other non-file path as `index.html` (client routes survive reloads), with a strict CSP (`script-src 'self'`; statement images may load from any host).
 
 After changing `queries/*.sql` or a migration, run `sqlc generate`.
 

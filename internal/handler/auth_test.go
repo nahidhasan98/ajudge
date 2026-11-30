@@ -18,18 +18,22 @@ import (
 )
 
 func newTestRouter(ps ProblemService, as AuthService) http.Handler {
+	return NewRouter(testDeps(ps, as))
+}
+
+func testDeps(ps ProblemService, as AuthService) Deps {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	sm := scs.New()
 	sm.Store = memstore.New()
 	sessions := NewSessions(sm)
-	return NewRouter(Deps{
+	return Deps{
 		Log:         log,
 		Sessions:    sm,
 		Problems:    NewProblemHandler(ps, log),
 		Auth:        NewAuthHandler(as, sessions, log),
 		Submissions: NewSubmissionHandler(testSubs, testHub, sessions, make(chan struct{}), log),
 		Contests:    NewContestHandler(testContests, testHub, sessions, make(chan struct{}), log),
-	})
+	}
 }
 
 // fakeAuth accepts one account: alice / "password1".

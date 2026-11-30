@@ -27,6 +27,7 @@ import (
 	"github.com/nahidhasan98/ajudge/internal/mail"
 	"github.com/nahidhasan98/ajudge/internal/repository/postgres"
 	"github.com/nahidhasan98/ajudge/internal/service"
+	"github.com/nahidhasan98/ajudge/web"
 )
 
 func main() {
@@ -123,6 +124,16 @@ func run() error {
 	// Closed when shutdown starts so open event streams end and Shutdown can finish.
 	streamsDone := make(chan struct{})
 	appSessions := handler.NewSessions(sessions)
+	// The frontend is embedded when built with -tags embedweb (make build).
+	var webHandler http.Handler
+	if dist := web.Dist(); dist != nil {
+		if webHandler, err = handler.SPA(dist); err != nil {
+			return err
+		}
+	} else {
+		log.Info("frontend not embedded; run the Vite dev server in web/ (npm run dev)")
+	}
+
 	router := handler.NewRouter(handler.Deps{
 		Log:         log,
 		Sessions:    sessions,
@@ -130,6 +141,7 @@ func run() error {
 		Auth:        handler.NewAuthHandler(auth, appSessions, log),
 		Submissions: handler.NewSubmissionHandler(submissions, hub, appSessions, streamsDone, log),
 		Contests:    handler.NewContestHandler(contests, hub, appSessions, streamsDone, log),
+		Web:         webHandler,
 	})
 
 	srv := &http.Server{
